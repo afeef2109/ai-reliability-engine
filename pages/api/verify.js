@@ -183,11 +183,16 @@ function client() {
   });
 }
 
-async function answer(c, prompt) {
+// Free OpenRouter models can be "thinking" models that spend the token budget on
+// hidden reasoning. Keep reasoning low and excluded, give room, retry once on empty.
+const REASONING = { reasoning: { effort: "low", exclude: true } };
+
+async function answerOnce(c, prompt) {
   const r = await c.chat.completions.create({
     model: MODEL,
     temperature: 1,
-    max_tokens: 220,
+    max_tokens: 900,
+    ...REASONING,
     messages: [
       { role: "system", content: "Answer the user's question directly in one to three sentences. Do not mention that you are an AI." },
       { role: "user", content: prompt }
@@ -196,12 +201,27 @@ async function answer(c, prompt) {
   return (r.choices?.[0]?.message?.content || "").trim();
 }
 
+async function answer(c, prompt) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const text = await answerOnce(c, prompt);
+      if (text) return text;
+      console.error("verify: empty answer", { attempt });
+    } catch (e) {
+      console.error("verify: answer failed", { attempt, status: e?.status, message: e?.message });
+      if (attempt === 1) throw e;
+    }
+  }
+  return "";
+}
+
 async function evaluate(c, prompt, outputs) {
   const runs = outputs.map((o, i) => `Run ${i + 1}: ${o}`).join("\n");
   const r = await c.chat.completions.create({
     model: EVAL_MODEL,
     temperature: 0,
-    max_tokens: 400,
+    max_tokens: 1500,
+    ...REASONING,
     messages: [
       {
         role: "system",
@@ -225,7 +245,21 @@ Return JSON:
       }
     ]
   });
-  return parseJson(r.choices?.[0]?.message?.content || "");
+  const parsed = parseJson(r.choices?.[0]?.message?.content || "");
+  if (!parsed) console.error("verify: evaluator returned no JSON", { finish: r.choices?.[0]?.finish_reason, model: r.model });
+  return parsed;
+}
+
+async function evaluateWithRetry(c, prompt, outputs) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const ev = await evaluate(c, prompt, outputs);
+      if (ev && ev.classification) return ev;
+    } catch (e) {
+      console.error("verify: evaluator failed", { attempt, status: e?.status, message: e?.message });
+    }
+  }
+  return null;
 }
 
 /* ------------------------------ handler ------------------------------- */
@@ -285,7 +319,7 @@ export default async function handler(req, res) {
     }
 
     const cons = consistency(outputs);
-    const ev = (await evaluate(c, prompt, outputs).catch(() => null)) || {};
+    const ev = (await evaluateWithRetry(c, prompt, outputs)) || {};
     let failure = Object.prototype.hasOwnProperty.call(SEVERITY, ev.classification) ? ev.classification : "Pass";
     if (failure === "Pass" && cons !== null && cons < 30) failure = "Inconsistent";
     const evaluated = Boolean(ev.classification);
