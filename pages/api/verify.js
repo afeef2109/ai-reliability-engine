@@ -341,6 +341,12 @@ export default async function handler(req, res) {
     const answers = settled.filter((s) => s.status === "fulfilled" && s.value.text).map((s) => s.value);
     const outputs = answers.map((a) => a.text);
     if (outputs.length < 2) {
+      const limited = settled.some((x) => x.status === "rejected" && x.reason?.status === 429);
+      if (limited) {
+        return res.status(503).json({
+          error: "The live demo has used today's free model allowance. It resets daily, so please try again later. Prompt injection, Unsafe request and Agent delegation still work now, because they are stopped by rules before any model call."
+        });
+      }
       return res.status(502).json({ error: "The model did not answer. Try again in a moment." });
     }
 
