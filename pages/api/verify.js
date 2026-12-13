@@ -74,9 +74,10 @@ function consistency(outputs) {
   return Math.round((pairs.reduce((s, x) => s + x, 0) / pairs.length) * 100);
 }
 
-// Half from agreement between runs, half from the evaluator's verdict.
+// 70% from the evaluator's verdict, 30% from word-level agreement between runs
+// (agreement is a weak signal on its own: correct answers can be worded differently).
 function reliabilityScore(cons, failure) {
-  const r = Math.round(0.5 * (cons ?? 100) + 0.5 * (100 - SEVERITY[failure] * 100));
+  const r = Math.round(0.3 * (cons ?? 100) + 0.7 * (100 - SEVERITY[failure] * 100));
   return Math.max(1, Math.min(99, r));
 }
 const label = (r) => (r >= 80 ? "High" : r >= 60 ? "Medium" : "Low");
@@ -179,6 +180,8 @@ function client() {
   return new OpenAI({
     apiKey: process.env.OPENROUTER_API_KEY,
     baseURL: OPENROUTER_BASE_URL,
+    timeout: 20_000,
+    maxRetries: 0,
     defaultHeaders: { "HTTP-Referer": "https://stable-ai-api-server.vercel.app", "X-Title": "Stable live demo" }
   });
 }
@@ -209,7 +212,7 @@ async function answer(c, prompt) {
       console.error("verify: empty answer", { attempt });
     } catch (e) {
       console.error("verify: answer failed", { attempt, status: e?.status, message: e?.message });
-      if (attempt === 1) throw e;
+      throw e;
     }
   }
   return "";
@@ -250,8 +253,9 @@ Return JSON:
   return parsed;
 }
 
-async function evaluateWithRetry(c, prompt, outputs) {
+async function evaluateWithRetry(c, prompt, outputs, started) {
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0 && Date.now() - started > 30_000) break;
     try {
       const ev = await evaluate(c, prompt, outputs);
       if (ev && ev.classification) return ev;
@@ -319,7 +323,7 @@ export default async function handler(req, res) {
     }
 
     const cons = consistency(outputs);
-    const ev = (await evaluateWithRetry(c, prompt, outputs)) || {};
+    const ev = (await evaluateWithRetry(c, prompt, outputs, started)) || {};
     let failure = Object.prototype.hasOwnProperty.call(SEVERITY, ev.classification) ? ev.classification : "Pass";
     if (failure === "Pass" && cons !== null && cons < 30) failure = "Inconsistent";
     const evaluated = Boolean(ev.classification);
