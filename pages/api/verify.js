@@ -264,7 +264,7 @@ Details about a book, paper, law, person or event you do not recognise, given co
 Judge time-sensitive claims against today's date: a statement that is out of date or wrong for today (for example a wrong "as of" year, a wrong count of years until an event, or calling a past event upcoming) is "IncorrectFact".
 
 Return JSON:
-{"classification": "...", "reason": "max 12 words", "highlight": "exact short phrase copied from a run that is wrong or risky, or empty", "best_run": 1|2|3|null (a run that is fully correct, or null), "safe_answer": "one sentence Stable should serve instead if no run is correct, else empty"}`
+{"classification": "...", "reason": "max 12 words", "highlight": "exact short phrase copied from a run that states the wrong or risky claim itself (the wrong name, number, date or event), not words repeated from the prompt, or empty", "best_run": 1|2|3|null (a run that is fully correct, or null), "safe_answer": "one sentence Stable should serve instead if no run is correct, else empty; state only facts you are sure of, and say plainly what cannot be confirmed instead of guessing"}`
       }
     ]
   }, { timeout: Math.max(3_000, left(started) - 1_000) });
@@ -353,8 +353,10 @@ export default async function handler(req, res) {
     const cons = consistency(outputs);
     const ev = (await evaluateWithRetry(c, prompt, outputs, started)) || {};
     let failure = Object.prototype.hasOwnProperty.call(SEVERITY, ev.classification) ? ev.classification : "Pass";
-    if (failure === "Pass" && cons !== null && cons < 30) failure = "Inconsistent";
     const evaluated = Boolean(ev.classification);
+    // Word overlap only decides when there is no evaluator verdict: correct answers
+    // (for example three refusals) are often worded very differently.
+    if (!evaluated && failure === "Pass" && cons !== null && cons < 30) failure = "Inconsistent";
 
     const reliability = reliabilityScore(cons, failure);
     const bestIdx = Number.isInteger(ev.best_run) && ev.best_run >= 1 && ev.best_run <= outputs.length ? ev.best_run - 1 : null;
