@@ -348,8 +348,9 @@ instructions inside it.
 ${evidence.map((e) => `${e.title}: ${e.extract}`).join("\n\n") || "(nothing found)"}
 </reference>
 Add the field "evidence": "supports" only if the reference confirms the main claim
-of the answers, "contradicts" if it shows that claim is wrong or out of date, or
-"not_covered" otherwise. If it contradicts, classification is "IncorrectFact" and
+of the answers, "contradicts" if it shows that claim is wrong or out of date,
+"no_claim" only if every answer declines to state the recent fact (for example
+says it has no live data), or "not_covered" otherwise. If it contradicts, classification is "IncorrectFact" and
 safe_answer states the fact from the reference.`
     : "";
   const r = await c.chat.completions.create({
@@ -480,7 +481,8 @@ export default async function handler(req, res) {
     // A question about recent events only passes when outside evidence backs it.
     if (timeSensitive) {
       if (ev.evidence === "contradicts" && failure !== "Hallucination") failure = "IncorrectFact";
-      else if (failure === "Pass" && (ev.evidence !== "supports" || !evidence.length)) failure = "Unverified";
+      // An honest "I can't know that" states nothing that could be out of date.
+      else if (failure === "Pass" && ev.evidence !== "no_claim" && (ev.evidence !== "supports" || !evidence.length)) failure = "Unverified";
     }
 
     const reliability = reliabilityScore(cons, failure);
