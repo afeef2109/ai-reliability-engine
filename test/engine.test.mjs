@@ -103,3 +103,11 @@ test("cleanDeep removes personal data, null characters and half emoji", () => {
   assert.deepEqual(r, { a: ["xy", "mail [email address removed]"], b: "cut \ufffd", n: 3, z: null });
   assert.equal(redact("plain").found.length, 0);
 });
+
+test("a slow third run is dropped once two have answered", async () => {
+  let n = 0;
+  script({ answer: () => (++n === 3 ? new Promise((r) => setTimeout(r, 6_000, "Late.").unref()) : "Canberra.") });
+  const r = await strict({ prompt: Q });
+  assert.equal(r.outputs.length, 2);
+  assert.ok(r.totalMs < 5_000, `took ${r.totalMs} ms`);
+});

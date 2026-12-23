@@ -11,7 +11,7 @@ export async function startModelServer() {
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (c) => (body += c));
-    req.on("end", () => {
+    req.on("end", async () => {
       model.sent.push(body);
       const isEval = body.includes("independent reliability evaluator");
       const status = isEval ? model.evalStatus : model.status;
@@ -19,7 +19,7 @@ export async function startModelServer() {
       res.setHeader("Content-Type", "application/json");
       if (status !== 200) return res.end(JSON.stringify({ error: { message: "scripted failure" } }));
       const scripted = isEval ? model.verdict : model.answer;
-      const content = typeof scripted === "function" ? scripted(body) : isEval ? (typeof model.verdict === "string" ? model.verdict : JSON.stringify(model.verdict)) : model.answer;
+      const content = typeof scripted === "function" ? await scripted(body) : isEval ? (typeof model.verdict === "string" ? model.verdict : JSON.stringify(model.verdict)) : model.answer;
       res.end(JSON.stringify({ model: "stand-in", choices: [{ message: { content } }] }));
     });
   });
