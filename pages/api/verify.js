@@ -1,8 +1,14 @@
 import { runCheck, CheckError } from "../../lib/engine.js";
 import { cors } from "../../lib/cors.js";
+import { EXAMPLES, isExample, recordedRun, shareRun, sharedRun } from "../../lib/examples.js";
 import { UNITS, configured, limits, release, reserve } from "../../lib/store.js";
 
-// The public demo on the website. No sign-in, short prompts, nothing is saved.
+/*
+  The public demo on the website. No sign-in, short prompts, nothing is saved.
+
+  POST { "prompt": "..." }   a new run
+  GET  ?example=halluc       a recent shared run of a ready-made question
+*/
 
 export const config = { maxDuration: 60 };
 
@@ -11,7 +17,8 @@ const MAX_PROMPT = 400;
 /* ----------------------------- rate limit ----------------------------- */
 // Best effort: per server instance, 6 requests per IP per minute.
 const hits = new Map();
-function rateLimited(ip) {
+function rateLimited(req) {
+  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < 60_000);
   recent.push(now);
@@ -20,19 +27,10 @@ function rateLimited(ip) {
   return recent.length > 6;
 }
 
-/* ------------------------------ handler ------------------------------- */
-export default async function handler(req, res) {
-  if (cors(req, res, "POST")) return;
-  if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
-
-  const raw = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
-  if (!raw) return res.status(400).json({ error: "Write a prompt first." });
-  if (raw.length > MAX_PROMPT) return res.status(400).json({ error: `Keep the prompt under ${MAX_PROMPT} characters.` });
-  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
-  if (rateLimited(ip)) return res.status(429).json({ error: "Too many runs. Wait a minute and try again." });
-
-  // The demo shares the daily AI budget with customers and has its own limit in it.
-  // If the database is missing or down, the demo still runs.
+/* -------------------------------- runs -------------------------------- */
+// The demo shares the daily AI budget with customers and has its own limit in it.
+// If the database is missing or down, the demo still runs.
+async function demoRun(prompt) {
   let reserved = false;
   const beforeModels = async () => {
     if (!configured()) return;
@@ -44,15 +42,60 @@ export default async function handler(req, res) {
     reserved = place === "ok";
     if (place === "user_limit" || place === "total_limit") throw new CheckError(503, "allowance", "used up");
   };
-
   try {
-    return res.status(200).json(await runCheck({ prompt: raw, beforeModels }));
+    return await runCheck({ prompt, beforeModels });
   } catch (e) {
     if (reserved) await release("demo", UNITS.full);
+    throw e;
+  }
+}
+
+async function example(req, res) {
+  const id = String(req.query?.example ?? "");
+  // Anyone may read these, and one copy serves every site and visitor.
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (!isExample(id)) return res.status(404).json({ error: "There is no example with that name." });
+  const send = (result, seconds) => {
+    res.setHeader("Cache-Control", `public, max-age=0, s-maxage=${seconds}`);
+    return res.status(200).json(result);
+  };
+
+  const shared = sharedRun(id);
+  if (shared) return send(shared.result, shared.seconds);
+  if (!rateLimited(req)) {
+    try {
+      const run = await demoRun(EXAMPLES[id]);
+      // Without a source, a question about recent events shows nothing useful.
+      const complete = run.evalModel && (run.sources.length > 0 || recordedRun(id).sources.length === 0);
+      if (complete) {
+        const result = shareRun(id, run);
+        return send(result, sharedRun(id).seconds);
+      }
+    } catch (e) {
+      if (!(e instanceof CheckError)) throw e;
+    }
+  }
+  return send(recordedRun(id), 300);
+}
+
+/* ------------------------------ handler ------------------------------- */
+export default async function handler(req, res) {
+  if (req.method === "GET") return example(req, res);
+  if (cors(req, res, "GET, POST")) return;
+  if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
+
+  const raw = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
+  if (!raw) return res.status(400).json({ error: "Write a prompt first." });
+  if (raw.length > MAX_PROMPT) return res.status(400).json({ error: `Keep the prompt under ${MAX_PROMPT} characters.` });
+  if (rateLimited(req)) return res.status(429).json({ error: "Too many runs. Wait a minute and try again." });
+
+  try {
+    return res.status(200).json(await demoRun(raw));
+  } catch (e) {
     if (!(e instanceof CheckError)) throw e;
     const error =
       e.code === "allowance"
-        ? "The live demo has used today's AI allowance. It resets daily, so please try again later. Prompt injection, Unsafe request and Agent delegation still work now, because they are stopped by rules before any model call."
+        ? "The live demo has used today's AI allowance for new questions. It resets daily. The ready-made examples above still work."
         : e.message;
     return res.status(e.status).json({ error });
   }
