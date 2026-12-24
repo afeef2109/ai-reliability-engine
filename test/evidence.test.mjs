@@ -82,6 +82,27 @@ test("with documents, common knowledge the evaluator is sure of still passes", a
   assert.deepEqual([r.failure, r.evidence, r.claims[0].status], ["Pass", "none", "unconfirmed"]);
 });
 
+test("an evaluator that says it cannot confirm the answer ends in a warning, not an error", async () => {
+  for (const classification of ["Unverified", "not_covered", "Unsupported"]) {
+    const r = await run("It has a walnut top.", { classification, claims: [table] }, { prompt: "What is the Bergen table made of?" });
+    assert.deepEqual([r.failure, r.show], ["Unverified", "We could not confirm this. It has a walnut top."], classification);
+    assert.equal(model.sent.length, 1);
+  }
+});
+
+test("a document that contradicts the answer beats an evaluator that is only unsure", async () => {
+  const r = await run("You have 60 days.", { classification: "Unverified", safe_answer: "You have 14 days.", claims: [claim({ claim: "returns within 60 days", status: "contradicted" })] });
+  assert.deepEqual([r.failure, r.show], ["IncorrectFact", "You have 14 days."]);
+});
+
+test("a label nobody knows is logged, so that it can be found", async () => {
+  const lines = [];
+  const old = console.error;
+  console.error = (...a) => lines.push(JSON.stringify(a));
+  try { await assert.rejects(run("It has a walnut top.", { classification: "Dubious" })); } finally { console.error = old; }
+  assert.ok(lines.some((l) => l.includes("dubious")));
+});
+
 test("the evaluator cannot know a company claim by itself", async () => {
   const r = await run("Gift wrapping is free.", { classification: "Pass", claims: [claim({ claim: "free gift wrapping", status: "known", quote: "" })] });
   assert.equal(r.failure, "Unverified");
