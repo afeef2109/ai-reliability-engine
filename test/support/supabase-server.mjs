@@ -16,11 +16,14 @@ const ident = (s) => {
   return s;
 };
 
+const accounts = new Map(); // email -> { id, password }, for people who sign up with an email
+const emailOf = (id) => [...accounts].find(([, a]) => a.id === id)?.[0] || `${id.slice(0, 4)}@example.com`;
+
 const person = (id) => ({
   id,
   aud: "authenticated",
   role: "authenticated",
-  email: `${id.slice(0, 4)}@example.com`,
+  email: emailOf(id),
   app_metadata: {},
   user_metadata: {},
   created_at: new Date().toISOString()
@@ -44,15 +47,19 @@ function clauses(search) {
     .filter(([k]) => !NOT_FILTERS.includes(k))
     .map(([k, v]) => {
       if (v === "is.null") return `${ident(k)} is null`;
-      const [, op, value] = v.match(/^(eq|gte|ilike)\.(.*)$/s) || [];
+      if (v.startsWith("in.(")) {
+        params.push(v.slice(4, -1).split(",").map((x) => x.replaceAll('"', "")));
+        return `${ident(k)}::text = any($${params.length})`;
+      }
+      const [, op, value] = v.match(/^(eq|gte|lt|ilike)\.(.*)$/s) || [];
       if (!op) throw new Error(`unsupported filter ${v}`);
       params.push(value);
-      return `${ident(k)} ${{ eq: "=", gte: ">=", ilike: "ilike" }[op]} $${params.length}`;
+      return `${ident(k)} ${{ eq: "=", gte: ">=", lt: "<", ilike: "ilike" }[op]} $${params.length}`;
     });
   const order = (search.get("order") || "")
     .split(",")
     .filter(Boolean)
-    .map((o) => `${ident(o.split(".")[0])} ${o.includes(".desc") ? "desc" : "asc"}`);
+    .map((o) => `${ident(o.split(".")[0])} ${o.includes(".desc") ? "desc" : "asc"}${o.includes(".nullsfirst") ? " nulls first" : ""}`);
   let page = order.length ? ` order by ${order.join(", ")}` : "";
   for (const k of ["limit", "offset"]) if (search.get(k)) page += ` ${k} ${Number(search.get(k))}`;
   return { params, filter: where.length ? ` where ${where.join(" and ")}` : "", page };
@@ -72,7 +79,8 @@ export async function startSupabase({ port = 0, signInAs = A } = {}) {
     };
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Headers", req.headers["access-control-request-headers"] || "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
+    res.setHeader("Access-Control-Expose-Headers", "Content-Range");
     if (req.method === "OPTIONS") return send(204);
 
     try {
@@ -88,6 +96,21 @@ export async function startSupabase({ port = 0, signInAs = A } = {}) {
       const key = req.headers.apikey;
       if (key !== SECRET && key !== PUBLISHABLE) return send(401, { message: "Invalid API key" });
       const uid = sessions.get((req.headers.authorization || "").replace("Bearer ", ""));
+      if (url.pathname === "/auth/v1/signup") {
+        const { email, password } = JSON.parse(body);
+        if (accounts.has(email)) return send(422, { error_code: "user_already_exists", msg: "exists" });
+        const id = randomUUID();
+        accounts.set(email, { id, password });
+        await db.query("insert into auth.users (id, email) values ($1, $2)", [id, email]);
+        return send(200, person(id)); // no session: the real one waits for the email to be confirmed
+      }
+      if (url.pathname === "/auth/v1/recover") return send(200, {});
+      if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
+        const { email, password } = JSON.parse(body);
+        const a = accounts.get(email);
+        return a?.password === password ? send(200, newSession(a.id)) : send(400, { error_code: "invalid_credentials", msg: "no" });
+      }
+      if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "refresh_token") return send(200, newSession(JSON.parse(body).refresh_token));
       if (url.pathname === "/auth/v1/token") return send(200, newSession(signInAs));
       if (url.pathname === "/auth/v1/logout") return send(204);
       if (url.pathname.startsWith("/auth/v1/admin/users/")) {

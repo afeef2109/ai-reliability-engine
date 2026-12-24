@@ -1,7 +1,8 @@
 import { runCheck, CheckError } from "../../lib/engine.js";
 import { cors } from "../../lib/cors.js";
 import { EXAMPLES, isExample, recordedRun, shareRun, sharedRun } from "../../lib/examples.js";
-import { UNITS, configured, limits, release, reserve } from "../../lib/store.js";
+import { background } from "../../lib/background.js";
+import { UNITS, addModelCall, configured, limits, release, reserve } from "../../lib/store.js";
 
 /*
   The public demo on the website. No sign-in, short prompts, nothing is saved.
@@ -43,7 +44,9 @@ async function demoRun(prompt) {
     if (place === "user_limit" || place === "total_limit") throw new CheckError(503, "allowance", "used up");
   };
   try {
-    return await runCheck({ prompt, beforeModels });
+    const { calls, ...run } = await runCheck({ prompt, beforeModels });
+    if (configured()) background(() => Promise.all(calls.map((c) => addModelCall({ organization_id: null, ...c }))));
+    return run;
   } catch (e) {
     if (reserved) await release("demo", UNITS.full);
     throw e;

@@ -6,6 +6,8 @@ import { PGlite } from "@electric-sql/pglite";
 export const A = "aaaaaaaa-0000-4000-8000-000000000001";
 export const B = "bbbbbbbb-0000-4000-8000-000000000002";
 
+export const FILES = ["schema", "automations", "evidence", "platform"];
+
 export async function startDatabase() {
   const db = new PGlite();
   await db.exec(`
@@ -17,7 +19,7 @@ export async function startDatabase() {
     grant usage on schema auth, public to anon, authenticated, service_role;
     insert into auth.users values ('${A}', 'a@test'), ('${B}', 'b@test');
   `);
-  for (const f of ["schema", "automations"]) await db.exec(readFileSync(new URL(`../../supabase/${f}.sql`, import.meta.url), "utf8"));
+  for (const f of FILES) await db.exec(readFileSync(new URL(`../../supabase/${f}.sql`, import.meta.url), "utf8"));
   return db;
 }
 

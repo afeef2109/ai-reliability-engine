@@ -1,6 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { startModelServer, script, model } from "./support/model-server.mjs";
+import "./support/wikipedia.mjs";
 
 const server = await startModelServer();
 after(() => server.close());

@@ -7,6 +7,16 @@ export function script(s = {}) {
   Object.assign(model, { answer: "A plain answer.", verdict: { classification: "Pass" }, status: 200, evalStatus: 200, sent: [] }, s);
 }
 
+// A correction is checked in a request of its own. Unless a test says otherwise it passes,
+// proven by the same line that disproved the first answer.
+export function secondCheck(verdict, body) {
+  const safe = verdict?.safe_answer;
+  if (!safe || !JSON.parse(body).messages.at(-1).content.includes(`<answer>\n${safe}\n</answer>`)) return verdict;
+  const proof = verdict.claims?.find((c) => c.status === "contradicted" && c.quote);
+  const claims = verdict.claims && [proof ? { ...proof, claim: safe, status: "supported" } : { claim: safe, about: "general", status: "not_covered" }];
+  return { classification: "Pass", reason: "correct", ...(claims ? { claims } : {}) };
+}
+
 export async function startModelServer() {
   const server = http.createServer((req, res) => {
     let body = "";
@@ -19,7 +29,7 @@ export async function startModelServer() {
       res.setHeader("Content-Type", "application/json");
       if (status !== 200) return res.end(JSON.stringify({ error: { message: "scripted failure" } }));
       const scripted = isEval ? model.verdict : model.answer;
-      const content = typeof scripted === "function" ? await scripted(body) : isEval ? (typeof model.verdict === "string" ? model.verdict : JSON.stringify(model.verdict)) : model.answer;
+      const content = typeof scripted === "function" ? await scripted(body) : isEval ? (typeof model.verdict === "string" ? model.verdict : JSON.stringify(secondCheck(model.verdict, body))) : model.answer;
       res.end(JSON.stringify({ model: "stand-in", choices: [{ message: { content } }] }));
     });
   });

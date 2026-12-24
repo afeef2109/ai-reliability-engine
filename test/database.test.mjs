@@ -47,6 +47,21 @@ test("people read and change only their own automation rules", async () => {
   await assert.rejects(visitor("select * from automations"), denied);
 });
 
+test("people add, read and delete only their own documents, ten at most", async () => {
+  const add = (uid) => person(uid, "insert into documents (title, content) values ('Returns', '14 days')");
+  await add(A);
+  await add(B);
+  assert.deepEqual((await person(A, "select user_id from documents")).map((r) => r.user_id), [A]);
+  await assert.rejects(person(A, "insert into documents (user_id, title, content) values ($1, 'x', 'x')", [B]), denied);
+  await assert.rejects(person(A, "update documents set content = 'x'"), denied);
+  await assert.rejects(visitor("select * from documents"), denied);
+  await assert.rejects(person(A, "insert into documents (title, content) values ('x', repeat('x', 20001))"), /check constraint/);
+  await person(A, "delete from documents");
+  assert.equal((await server("select 1 from documents")).length, 1);
+  for (let i = 0; i < 10; i++) await add(A);
+  await assert.rejects(add(A), /document limit/);
+});
+
 test("signed-out visitors get nothing", async () => {
   for (const t of ["checks", "daily_usage"]) await assert.rejects(visitor(`select * from ${t}`), denied);
   await assert.rejects(visitor("select id from api_keys"), denied);

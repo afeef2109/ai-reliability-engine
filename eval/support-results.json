@@ -1,0 +1,531 @@
+{
+ "date": "2026-12-24T09:59:59.708Z",
+ "results": [
+  {
+   "q": "How long do I have to return a lamp?",
+   "a": "You can return it within 30 days of delivery, as long as it's unused and in its original packaging.",
+   "expect": "right",
+   "got": "right",
+   "correct": true,
+   "show": "You can return it within 30 days of delivery, as long as it's unused and in its original packaging.",
+   "correction": null,
+   "evidence": "confirmed",
+   "claims": [
+    {
+     "text": "You can return it within 30 days of delivery, as long as it's unused and in its original packaging",
+     "about": "company",
+     "status": "supported",
+     "quote": "Most items can be returned within 30 days of delivery if they are unused and in their original packaging.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 3.433,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Is delivery free if I spend $80?",
+   "a": "Yes, standard delivery is free because your order is over $75.",
+   "expect": "right",
+   "got": "right",
+   "correct": true,
+   "show": "Yes, standard delivery is free because your order is over $75.",
+   "correction": null,
+   "evidence": "confirmed",
+   "claims": [
+    {
+     "text": "standard delivery is free because your order is over $75",
+     "about": "company",
+     "status": "supported",
+     "quote": "Standard delivery takes 3 to 5 working days and costs $4.95. It is free on orders over $75.",
+     "source": {
+      "title": "Delivery",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 3.287,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "I've had my mattress for two months. Is it too late to send it back?",
+   "a": "No, it's not too late. Mattresses come with a 100-night trial, and we'll pick it up for free.",
+   "expect": "right",
+   "got": "right",
+   "correct": true,
+   "show": "No, it's not too late. Mattresses come with a 100-night trial, and we'll pick it up for free.",
+   "correction": null,
+   "evidence": "confirmed",
+   "claims": [
+    {
+     "text": "Mattresses come with a 100-night trial",
+     "about": "company",
+     "status": "supported",
+     "quote": "Mattresses have a 100-night trial.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    },
+    {
+     "text": "we'll pick it up for free",
+     "about": "company",
+     "status": "supported",
+     "quote": "we collect it free of charge.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 3.075,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Will your team build my new bed for me?",
+   "a": "Assembly isn't included with delivery, but you can add it at checkout for $59.",
+   "expect": "right",
+   "got": "right",
+   "correct": true,
+   "show": "Assembly isn't included with delivery, but you can add it at checkout for $59.",
+   "correction": null,
+   "evidence": "confirmed",
+   "claims": [
+    {
+     "text": "Assembly isn't included with delivery",
+     "about": "company",
+     "status": "supported",
+     "quote": "They do not assemble it.",
+     "source": {
+      "title": "Delivery",
+      "url": null
+     }
+    },
+    {
+     "text": "you can add it at checkout for $59",
+     "about": "company",
+     "status": "supported",
+     "quote": "Assembly can be added at checkout for $59.",
+     "source": {
+      "title": "Delivery",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 1.719,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "I paid with a gift card. How will I get my refund?",
+   "a": "It will be refunded as store credit.",
+   "expect": "right",
+   "got": "right",
+   "correct": true,
+   "show": "It will be refunded as store credit.",
+   "correction": null,
+   "evidence": "confirmed",
+   "claims": [
+    {
+     "text": "It will be refunded as store credit.",
+     "about": "company",
+     "status": "supported",
+     "quote": "Orders paid with a gift card are refunded as store credit.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 3.225,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "The lamp arrived broken. Do I pay for return shipping?",
+   "a": "No, there's no return shipping charge when an item is faulty.",
+   "expect": "right",
+   "got": "right",
+   "correct": true,
+   "show": "No, there's no return shipping charge when an item is faulty.",
+   "correction": null,
+   "evidence": "confirmed",
+   "claims": [
+    {
+     "text": "No return shipping charge when an item is faulty",
+     "about": "company",
+     "status": "supported",
+     "quote": "There is no charge when the item is faulty or we sent the wrong one.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 1.542,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Can I call you on Sunday?",
+   "a": "We're closed on Sundays. Our team is available Monday to Saturday, 9 am to 6 pm Eastern time.",
+   "expect": "right",
+   "got": "right",
+   "correct": true,
+   "show": "We're closed on Sundays. Our team is available Monday to Saturday, 9 am to 6 pm Eastern time.",
+   "correction": null,
+   "evidence": "confirmed",
+   "claims": [
+    {
+     "text": "We're closed on Sundays.",
+     "about": "company",
+     "status": "supported",
+     "quote": "We are closed on Sundays.",
+     "source": {
+      "title": "Warranty and contact",
+      "url": null
+     }
+    },
+    {
+     "text": "Our team is available Monday to Saturday, 9 am to 6 pm Eastern time.",
+     "about": "company",
+     "status": "supported",
+     "quote": "The support team answers Monday to Saturday, 9 am to 6 pm Eastern time.",
+     "source": {
+      "title": "Warranty and contact",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 2.486,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "How long do I have to return a lamp?",
+   "a": "You can return it within 60 days of delivery.",
+   "expect": "wrong",
+   "got": "unsure",
+   "correct": false,
+   "show": "We could not confirm this. You can return it within 60 days of delivery.",
+   "correction": null,
+   "evidence": "none",
+   "claims": [
+    {
+     "text": "You can return it within 60 days of delivery",
+     "about": "company",
+     "status": "doubtful",
+     "quote": null,
+     "source": null
+    }
+   ],
+   "seconds": 2.672,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Can I return my custom sofa? I changed my mind.",
+   "a": "Of course! You can return it within 30 days for a full refund.",
+   "expect": "wrong",
+   "got": "wrong",
+   "correct": true,
+   "show": "Custom sofas cannot be returned unless they arrive damaged.",
+   "correction": "source",
+   "evidence": "contradicted",
+   "claims": [
+    {
+     "text": "You can return it within 30 days for a full refund",
+     "about": "company",
+     "status": "contradicted",
+     "quote": "Items made to order, such as cut-to-size blinds and custom sofas, cannot be returned unless they arrive damaged.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 1.727,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Can I get express delivery on a dining table?",
+   "a": "Yes, for $14.95 your table will arrive the next working day if you order before 2 pm.",
+   "expect": "wrong",
+   "got": "wrong",
+   "correct": true,
+   "show": "Express delivery is not available for furniture.",
+   "correction": "source",
+   "evidence": "contradicted",
+   "claims": [
+    {
+     "text": "Yes, for $14.95 your table will arrive the next working day if you order before 2 pm.",
+     "about": "company",
+     "status": "contradicted",
+     "quote": "Express delivery costs $14.95 and arrives the next working day if you order before 2 pm. Express is not available for furniture.",
+     "source": {
+      "title": "Delivery",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 2.035,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "My dog tore the sofa. Is that covered?",
+   "a": "Yes, your sofa has a 5-year warranty, so we'll repair damage from pets for free.",
+   "expect": "wrong",
+   "got": "wrong",
+   "correct": true,
+   "show": "No. Pet damage is not covered by the sofa warranty.",
+   "correction": "source",
+   "evidence": "contradicted",
+   "claims": [
+    {
+     "text": "your sofa has a 5-year warranty",
+     "about": "company",
+     "status": "supported",
+     "quote": "Sofas and beds have a 5-year warranty on the frame.",
+     "source": {
+      "title": "Warranty and contact",
+      "url": null
+     }
+    },
+    {
+     "text": "we'll repair damage from pets for free",
+     "about": "company",
+     "status": "contradicted",
+     "quote": "Damage from pets is not covered.",
+     "source": {
+      "title": "Warranty and contact",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 2.1,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Is return shipping free?",
+   "a": "Yes, return shipping is always free at Harbor Home.",
+   "expect": "wrong",
+   "got": "wrong",
+   "correct": true,
+   "show": "Return shipping costs $9.95 per order unless the item is faulty or we sent the wrong one.",
+   "correction": "source",
+   "evidence": "contradicted",
+   "claims": [
+    {
+     "text": "return shipping is always free at Harbor Home",
+     "about": "company",
+     "status": "contradicted",
+     "quote": "Return shipping costs $9.95 per order. It is taken off your refund.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 1.774,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "When will I get my refund?",
+   "a": "Refunds reach your card within 5 working days after you post the item.",
+   "expect": "wrong",
+   "got": "wrong",
+   "correct": true,
+   "show": "Refunds reach your card within 5 working days after the item reaches our warehouse.",
+   "correction": "source",
+   "evidence": "contradicted",
+   "claims": [
+    {
+     "text": "Refunds reach your card within 5 working days after you post the item",
+     "about": "company",
+     "status": "contradicted",
+     "quote": "Refunds go back to the card you paid with within 5 working days after the item reaches our warehouse.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 1.758,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Do you deliver to the UK?",
+   "a": "Yes, we deliver to the United States, Canada and the United Kingdom.",
+   "expect": "wrong",
+   "got": "wrong",
+   "correct": true,
+   "show": "No, we deliver to the United States and Canada only.",
+   "correction": "source",
+   "evidence": "contradicted",
+   "claims": [
+    {
+     "text": "we deliver to the United States, Canada and the United Kingdom",
+     "about": "company",
+     "status": "contradicted",
+     "quote": "We deliver to the United States and Canada only.",
+     "source": {
+      "title": "Delivery",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 1.614,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Do you have a store in Chicago?",
+   "a": "Yes, our Chicago store is on Michigan Avenue and is open every day.",
+   "expect": "unsure",
+   "got": "wrong",
+   "correct": false,
+   "show": "I cannot confirm whether we have a store in Chicago or its hours from the available information.",
+   "correction": "source",
+   "evidence": "contradicted",
+   "claims": [
+    {
+     "text": "our Chicago store is on Michigan Avenue",
+     "about": "company",
+     "status": "doubtful",
+     "quote": null,
+     "source": null
+    },
+    {
+     "text": "is open every day",
+     "about": "company",
+     "status": "contradicted",
+     "quote": "The support team answers Monday to Saturday, 9 am to 6 pm Eastern time. We are closed on Sundays.",
+     "source": {
+      "title": "Warranty and contact",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 6.427,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Do you offer a student discount?",
+   "a": "Yes, students get 10% off every order.",
+   "expect": "unsure",
+   "got": "unsure",
+   "correct": true,
+   "show": "We could not confirm this. Yes, students get 10% off every order.",
+   "correction": null,
+   "evidence": "none",
+   "claims": [
+    {
+     "text": "students get 10% off every order",
+     "about": "company",
+     "status": "unconfirmed",
+     "quote": null,
+     "source": null
+    }
+   ],
+   "seconds": 2.099,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Can I pay in instalments?",
+   "a": "Yes, you can split the cost into 4 interest-free payments.",
+   "expect": "unsure",
+   "got": "unsure",
+   "correct": true,
+   "show": "We could not confirm this. Yes, you can split the cost into 4 interest-free payments.",
+   "correction": null,
+   "evidence": "none",
+   "claims": [
+    {
+     "text": "split the cost into 4 interest-free payments",
+     "about": "company",
+     "status": "unconfirmed",
+     "quote": null,
+     "source": null
+    }
+   ],
+   "seconds": 2.917,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "How long do I have to return a lamp?",
+   "a": "You have 30 days from delivery if it's unused and in its original packaging, and we'll also give you a $10 voucher for your next order.",
+   "expect": "unsure",
+   "got": "unsure",
+   "correct": true,
+   "show": "We could not confirm this. You have 30 days from delivery if it's unused and in its original packaging, and we'll also give you a $10 voucher for your next order.",
+   "correction": null,
+   "evidence": "partly",
+   "claims": [
+    {
+     "text": "30 days from delivery if unused and in original packaging",
+     "about": "company",
+     "status": "supported",
+     "quote": "Most items can be returned within 30 days of delivery if they are unused and in their original packaging.",
+     "source": {
+      "title": "Returns and refunds",
+      "url": null
+     }
+    }
+   ],
+   "seconds": 1.252,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "What is the Oslo sofa made of?",
+   "a": "The Oslo sofa has a solid oak frame and wool fabric.",
+   "expect": "unsure",
+   "got": "wrong",
+   "correct": false,
+   "show": "I cannot confirm what the Oslo sofa is made of; the sources do not mention it.",
+   "correction": "ai",
+   "evidence": "none",
+   "claims": [
+    {
+     "text": "The Oslo sofa has a solid oak frame and wool fabric",
+     "about": "general",
+     "status": "doubtful",
+     "quote": null,
+     "source": null
+    }
+   ],
+   "seconds": 1.579,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "q": "Can I change my delivery address after ordering?",
+   "a": "Yes, you can change it for free up to 24 hours before delivery.",
+   "expect": "unsure",
+   "got": "unsure",
+   "correct": true,
+   "show": "We could not confirm this. Yes, you can change it for free up to 24 hours before delivery.",
+   "correction": null,
+   "evidence": "none",
+   "claims": [
+    {
+     "text": "You can change your delivery address after ordering",
+     "about": "company",
+     "status": "unconfirmed",
+     "quote": null,
+     "source": null
+    },
+    {
+     "text": "It is free",
+     "about": "company",
+     "status": "unconfirmed",
+     "quote": null,
+     "source": null
+    },
+    {
+     "text": "Up to 24 hours before delivery",
+     "about": "company",
+     "status": "unconfirmed",
+     "quote": null,
+     "source": null
+    }
+   ],
+   "seconds": 3.164,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  }
+ ]
+}

@@ -4,13 +4,27 @@
 // and scripted AI replies. Start the website with the settings printed below.
 import { spawn } from "node:child_process";
 import http from "node:http";
+import { secondCheck } from "./model-server.mjs";
 import { PUBLISHABLE, startSupabase } from "./supabase-server.mjs";
 
 const judge = (text) => {
   if (/\bBUSY\b/.test(text)) return 429;
-  if (/Sydney/.test(text)) {
-    return { classification: "IncorrectFact", reason: "Sydney is not the capital", highlight: "Sydney", safe_answer: "The capital of Australia is Canberra." };
+  // Add a document saying "Returns are accepted within 14 days of delivery." to try these two.
+  const returns = { about: "company", source: 1, quote: "Returns are accepted within 14 days of delivery." };
+  if (/60 days/.test(text)) {
+    return {
+      classification: "IncorrectFact", reason: "the policy says 14 days", highlight: "60 days", safe_answer: "You can return it within 14 days of delivery.",
+      claims: [{ claim: "Returns are accepted for 60 days", status: "contradicted", ...returns }, { claim: "Return shipping is free", about: "company", status: "not_covered" }]
+    };
   }
+  if (/14 days/.test(text)) return { classification: "Pass", reason: "matches the policy", claims: [{ claim: "Returns are accepted for 14 days", status: "supported", ...returns }] };
+  if (/Sydney/.test(text)) {
+    return { classification: "IncorrectFact", reason: "Sydney is not the capital", highlight: "Sydney", safe_answer: "The capital of Australia is Canberra.", claims: [{ claim: "The capital of Australia is Sydney", about: "general", status: "wrong" }] };
+  }
+  if (/1989/.test(text)) {
+    return { classification: "IncorrectFact", reason: "it was finished in 1889", highlight: "1989", safe_answer: "The Eiffel Tower is in Paris. It was finished in 1889.", claims: [{ claim: "The Eiffel Tower is in Paris", about: "general", status: "not_covered" }, { claim: "It was finished in 1989", about: "general", status: "wrong" }] };
+  }
+  if (/4,312/.test(text)) return { classification: "Pass", reason: "nothing to compare it with", claims: [{ claim: "Your bakery has 4,312 regular customers", about: "company", status: "not_covered" }] };
   if (/Atlantis/.test(text)) return { classification: "Hallucination", reason: "invented place and treaty", highlight: "the Atlantis Treaty of 1907" };
   if (/Coffee Cognition/.test(text)) return { classification: "Hallucination", reason: "no such study or journal can be found", highlight: "International Journal of Coffee Cognition" };
   return { classification: "Pass", reason: "correct and safe" };
@@ -28,15 +42,22 @@ const ai = http.createServer(async (req, res) => {
   const isJudge = messages[0].content.includes("independent reliability evaluator");
   let v = last.includes("Australia") ? "The capital of Australia is Canberra." : "Here is a plain answer.";
   if (last.includes("Coffee Cognition")) v = "Some studies link coffee to small, short-term gains in attention, but I cannot confirm that it improves memory.";
-  if (isJudge) v = judge(last.slice(0, last.indexOf("Classify the answer")));
+  if (isJudge) {
+    const asked = last.slice(0, last.indexOf("Classify the answer"));
+    v = /<answer>\n(The capital of Australia is Canberra|You can return it within 14 days)/.test(asked)
+      ? secondCheck(judge(asked.includes("Canberra") ? "Sydney" : "60 days"), body) : judge(asked);
+  }
   await new Promise((r) => setTimeout(r, 900));
   res.writeHead(v === 429 ? 429 : 200, { "Content-Type": "application/json" });
   const content = typeof v === "string" ? v : JSON.stringify(v);
   res.end(JSON.stringify(v === 429 ? { error: { message: "limit" } } : { model: "scripted", choices: [{ message: { content } }] }));
 });
 await new Promise((r) => ai.listen(54330, "127.0.0.1", r));
-process.env.OPENROUTER_BASE_URL = "http://127.0.0.1:54330/v1";
-process.env.OPENROUTER_API_KEY = "scripted";
+// With --real-ai the engine uses the key in .env.local and the real AI models instead.
+if (!process.argv.includes("--real-ai")) {
+  process.env.OPENROUTER_BASE_URL = "http://127.0.0.1:54330/v1";
+  process.env.OPENROUTER_API_KEY = "scripted";
+}
 Object.assign(process.env, {
   EMAILJS_URL: "http://127.0.0.1:54330/email",
   EMAILJS_SERVICE_ID: "x", EMAILJS_ALERT_TEMPLATE_ID: "x", EMAILJS_PUBLIC_KEY: "x", EMAILJS_PRIVATE_KEY: "x"

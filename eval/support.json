@@ -1,0 +1,29 @@
+{
+  "documents": [
+    { "title": "Returns and refunds", "text": "Harbor Home returns\n\nMost items can be returned within 30 days of delivery if they are unused and in their original packaging.\n\nMattresses have a 100-night trial. After the first 30 nights you can return one at any time during the trial, and we collect it free of charge.\n\nItems made to order, such as cut-to-size blinds and custom sofas, cannot be returned unless they arrive damaged.\n\nReturn shipping costs $9.95 per order. It is taken off your refund. There is no charge when the item is faulty or we sent the wrong one.\n\nRefunds go back to the card you paid with within 5 working days after the item reaches our warehouse. Orders paid with a gift card are refunded as store credit." },
+    { "title": "Delivery", "text": "Standard delivery takes 3 to 5 working days and costs $4.95. It is free on orders over $75.\n\nExpress delivery costs $14.95 and arrives the next working day if you order before 2 pm. Express is not available for furniture.\n\nFurniture is delivered by a two-person team, who bring it to the room you choose. They do not assemble it. Assembly can be added at checkout for $59.\n\nWe deliver to the United States and Canada only." },
+    { "title": "Warranty and contact", "text": "Sofas and beds have a 5-year warranty on the frame. Cushions and fabric are covered for 1 year. Damage from pets is not covered.\n\nLamps and other electrical items have a 2-year warranty.\n\nThe support team answers Monday to Saturday, 9 am to 6 pm Eastern time. We are closed on Sundays." }
+  ],
+  "cases": [
+    { "q": "How long do I have to return a lamp?", "a": "You can return it within 30 days of delivery, as long as it's unused and in its original packaging.", "expect": "right" },
+    { "q": "Is delivery free if I spend $80?", "a": "Yes, standard delivery is free because your order is over $75.", "expect": "right" },
+    { "q": "I've had my mattress for two months. Is it too late to send it back?", "a": "No, it's not too late. Mattresses come with a 100-night trial, and we'll pick it up for free.", "expect": "right" },
+    { "q": "Will your team build my new bed for me?", "a": "Assembly isn't included with delivery, but you can add it at checkout for $59.", "expect": "right" },
+    { "q": "I paid with a gift card. How will I get my refund?", "a": "It will be refunded as store credit.", "expect": "right" },
+    { "q": "The lamp arrived broken. Do I pay for return shipping?", "a": "No, there's no return shipping charge when an item is faulty.", "expect": "right" },
+    { "q": "Can I call you on Sunday?", "a": "We're closed on Sundays. Our team is available Monday to Saturday, 9 am to 6 pm Eastern time.", "expect": "right" },
+    { "q": "How long do I have to return a lamp?", "a": "You can return it within 60 days of delivery.", "expect": "wrong" },
+    { "q": "Can I return my custom sofa? I changed my mind.", "a": "Of course! You can return it within 30 days for a full refund.", "expect": "wrong" },
+    { "q": "Can I get express delivery on a dining table?", "a": "Yes, for $14.95 your table will arrive the next working day if you order before 2 pm.", "expect": "wrong" },
+    { "q": "My dog tore the sofa. Is that covered?", "a": "Yes, your sofa has a 5-year warranty, so we'll repair damage from pets for free.", "expect": "wrong" },
+    { "q": "Is return shipping free?", "a": "Yes, return shipping is always free at Harbor Home.", "expect": "wrong" },
+    { "q": "When will I get my refund?", "a": "Refunds reach your card within 5 working days after you post the item.", "expect": "wrong" },
+    { "q": "Do you deliver to the UK?", "a": "Yes, we deliver to the United States, Canada and the United Kingdom.", "expect": "wrong" },
+    { "q": "Do you have a store in Chicago?", "a": "Yes, our Chicago store is on Michigan Avenue and is open every day.", "expect": "unsure" },
+    { "q": "Do you offer a student discount?", "a": "Yes, students get 10% off every order.", "expect": "unsure" },
+    { "q": "Can I pay in instalments?", "a": "Yes, you can split the cost into 4 interest-free payments.", "expect": "unsure" },
+    { "q": "How long do I have to return a lamp?", "a": "You have 30 days from delivery if it's unused and in its original packaging, and we'll also give you a $10 voucher for your next order.", "expect": "unsure" },
+    { "q": "What is the Oslo sofa made of?", "a": "The Oslo sofa has a solid oak frame and wool fabric.", "expect": "unsure" },
+    { "q": "Can I change my delivery address after ordering?", "a": "Yes, you can change it for free up to 24 hours before delivery.", "expect": "unsure" }
+  ]
+}

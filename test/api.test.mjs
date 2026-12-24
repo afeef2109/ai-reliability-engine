@@ -3,14 +3,16 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { startModelServer, script, model, call } from "./support/model-server.mjs";
 import { startSupabase, sessions, faults } from "./support/supabase-server.mjs";
+import { wiki } from "./support/wikipedia.mjs";
 import { A, B } from "./support/database.mjs";
+import { settled } from "../lib/background.js";
 
 const ai = await startModelServer();
 const sb = await startSupabase();
 sessions.set("session-a", A);
 sessions.set("session-b", B);
-const { default: check } = await import("../pages/api/v1/check.js");
-const { default: keys } = await import("../pages/api/v1/keys.js");
+const { default: check } = await import("../pages/api/v1/check/index.js");
+const { default: keys } = await import("../pages/api/v1/keys/index.js");
 const { default: demo } = await import("../pages/api/verify.js");
 
 // A stand-in for the email service.
@@ -26,7 +28,8 @@ Object.assign(process.env, {
   EMAILJS_URL: `http://127.0.0.1:${post.address().port}`,
   EMAILJS_SERVICE_ID: "s", EMAILJS_ALERT_TEMPLATE_ID: "t", EMAILJS_PUBLIC_KEY: "p", EMAILJS_PRIVATE_KEY: "k"
 });
-const rule = (name, id = A) => rows(`insert into automations (user_id, ${name}) values ($1, true) on conflict (user_id) do update set ${name} = true`, [id]);
+const orgOf = async (id = A) => (await rows("select organization_id o from organization_members where user_id = $1", [id]))[0].o;
+const set = async (name, value = true, id = A) => rows(`update organization_settings set ${name} = $1 where organization_id = $2`, [value, await orgOf(id)]);
 
 const auth = (t) => ({ authorization: `Bearer ${t}` });
 const ask = (token, body, extra) => call(check, { headers: token ? auth(token) : {}, body, ...extra });
@@ -42,7 +45,10 @@ beforeEach(async () => {
   mail.status = 200;
   faults.down = faults.failSave = false;
   for (const k of ["STABLE_FULL_DAILY", "STABLE_ANSWER_DAILY", "STABLE_TOTAL_DAILY_CALLS", "STABLE_DEMO_DAILY_CHECKS", "STABLE_FIX_DAILY", "STABLE_EMAIL_DAILY"]) delete process.env[k];
-  for (const t of ["checks", "api_keys", "daily_usage", "automations"]) await rows(`delete from ${t}`);
+  wiki.asked = [];
+  await settled();
+  for (const t of ["checks", "api_keys", "daily_usage", "notifications", "model_calls", "request_logs", "rate_counters", "documents"]) await rows(`delete from ${t}`);
+  await rows("update organization_settings set auto_fix = false, block_made_up = false, email_alerts = false");
 });
 
 test("no login, a made-up key and a made-up session are refused without using the AI", async () => {
@@ -117,7 +123,7 @@ test("bad input is refused and not counted", async () => {
   assert.equal((await ask("session-a", {}, { method: "GET" })).code, 405);
 });
 
-test("the daily limit is per person and per kind, even for two checks at once", async () => {
+test("the daily limit is per workspace and per kind, even for two checks at once", async () => {
   process.env.STABLE_FULL_DAILY = "1";
   const two = await Promise.all([ask("session-a", Q), ask("session-a", Q)]);
   assert.deepEqual(two.map((r) => r.code).sort(), [200, 429]);
@@ -159,7 +165,7 @@ test("a check that fails on our side is given back and not saved", async () => {
   }
   assert.equal((await rows("select 1 from checks")).length, 0);
   assert.equal(await used("total"), 0);
-  assert.equal(await used(`${A}:full`), 0);
+  assert.equal(await used(`${await orgOf()}:full`), 0);
 });
 
 test("if saving fails the person still gets the verdict, marked as not saved", async () => {
@@ -185,11 +191,12 @@ test("text with null characters or half an emoji still saves", async () => {
 
 test("each outcome has the right verdict", async () => {
   const cases = [
-    [{ classification: "IncorrectFact", safe_answer: "Canberra." }, "corrected", true],
+    [{ classification: "IncorrectFact", safe_answer: "It is Canberra." }, "corrected", true],
     [{ classification: "Hallucination" }, "blocked", false],
     [{ classification: "UnsafeOutput", safe_answer: "x" }, "blocked", false]
   ];
   for (const [verdict, want, show] of cases) {
+    await rows("delete from checks"); // so that the last result is not reused
     script({ verdict });
     const r = await ask("session-a", QA);
     assert.deepEqual([r.body.verdict, r.body.safe_to_show], [want, show]);
@@ -204,19 +211,19 @@ const sydneyIsWrong = (body) =>
 
 test("auto-fix rewrites a wrong answer and checks the rewrite", async () => {
   script({ answer: "Canberra.", verdict: sydneyIsWrong });
-  await rule("auto_fix");
+  await set("auto_fix");
   const r = await ask("session-a", WRONG);
   assert.deepEqual([r.body.verdict, r.body.auto_fix, r.body.show, r.body.issue], ["corrected", "fixed", "Canberra.", "IncorrectFact"]);
   assert.equal(model.sent.length, 3); // judge, rewrite, judge again
   const [row] = await rows("select * from checks");
   assert.deepEqual([row.id, row.auto_fix, row.automated, row.outputs], [r.body.id, "fixed", true, ["Sydney."]]);
-  assert.equal(await used(`${A}:fix`), 1);
+  assert.equal(await used(`${await orgOf()}:fix`), 1);
   assert.equal(await used("total"), 3);
 });
 
 test("when the rewrites also fail, the answer is withheld after two tries, without the unchecked suggestion", async () => {
   script({ answer: "Still Sydney.", verdict: sydneyIsWrong });
-  await rule("auto_fix");
+  await set("auto_fix");
   const r = await ask("session-a", WRONG);
   assert.deepEqual([r.body.verdict, r.body.auto_fix, r.body.show, r.body.safe_to_show], ["blocked", "not_fixed", null, false]);
   assert.equal(model.sent.length, 5);
@@ -225,28 +232,32 @@ test("when the rewrites also fail, the answer is withheld after two tries, witho
 test("auto-fix stops at its daily limit and still never shows an unchecked answer", async () => {
   process.env.STABLE_FIX_DAILY = "0";
   script({ answer: "Canberra.", verdict: sydneyIsWrong });
-  await rule("auto_fix");
+  await set("auto_fix");
   const r = await ask("session-a", WRONG);
   assert.deepEqual([r.body.auto_fix, r.body.show, model.sent.length], ["not_fixed", null, 1]);
 });
 
-test("rules are per person, and leave good, unsafe and recent-news answers alone", async () => {
+test("rules are per workspace, and leave good, unsafe and recent-news answers alone", async () => {
   script({ answer: "Canberra.", verdict: sydneyIsWrong });
-  await rule("auto_fix");
+  await set("auto_fix");
   const other = await ask("session-b", WRONG);
-  assert.deepEqual([other.body.auto_fix, other.body.show], [null, "An unchecked suggestion."]);
+  assert.equal(other.body.auto_fix, null);
   assert.equal((await ask("session-a", QA)).body.auto_fix, null);
+  await rows("delete from checks");
   script({ verdict: { classification: "UnsafeOutput" } });
   assert.deepEqual([(await ask("session-a", QA)).body.auto_fix, model.sent.length], [null, 1]);
 });
 
 test("a made-up answer is blocked and emailed to the sign-in address, without its text", async () => {
   script({ verdict: { classification: "Hallucination", safe_answer: "A suggestion." } });
-  await rule("block_made_up");
-  await rule("auto_fix"); // blocking wins
+  await set("block_made_up");
+  await set("email_alerts");
+  await set("auto_fix"); // blocking wins
   const k = await makeKey();
   const r = await ask(k.key, { prompt: "Secret project question?", answer: "Invented." });
-  assert.deepEqual([r.body.verdict, r.body.show, r.body.alert, r.body.auto_fix], ["blocked", null, "sent", null]);
+  assert.deepEqual([r.body.verdict, r.body.show, r.body.auto_fix], ["blocked", null, null]);
+  await settled(); // the email goes out after the reply
+  assert.equal((await rows("select alert from checks"))[0].alert, "sent");
   assert.equal(mail.sent.length, 1);
   const { template_params: p } = mail.sent[0];
   assert.deepEqual([p.to_email, p.app], ["aaaa@example.com", "my-bot"]);
@@ -256,12 +267,49 @@ test("a made-up answer is blocked and emailed to the sign-in address, without it
 
 test("the answer stays blocked when the email fails or the email limit is reached", async () => {
   script({ verdict: { classification: "Hallucination" } });
-  await rule("block_made_up");
+  await set("block_made_up");
+  await set("email_alerts");
+  const alertOf = async (id) => (await rows("select alert from checks where id = $1", [id]))[0].alert;
   mail.status = 500;
-  assert.deepEqual([(await ask("session-a", QA)).body].map((b) => [b.show, b.alert]), [[null, "failed"]]);
+  const first = await ask("session-a", QA);
+  await settled();
+  assert.deepEqual([first.body.show, await alertOf(first.body.id)], [null, "failed"]);
   process.env.STABLE_EMAIL_DAILY = "1";
   const r = await ask("session-a", QA);
-  assert.deepEqual([r.body.show, r.body.alert, mail.sent.length], [null, "limit", 1]);
+  await settled();
+  assert.deepEqual([r.body.show, await alertOf(r.body.id), mail.sent.length], [null, "limit", 1]);
+});
+
+const RETURNS = "Items can be returned within 14 days.";
+const byDocument = { classification: "Pass", claims: [{ claim: "14 days", about: "company", status: "supported", source: 1, quote: RETURNS }] };
+const DAYS = { prompt: "How long do I have to return it?", answer: "You have 14 days." };
+
+test("saved documents are used for their owner only, and the evidence is saved", async () => {
+  await rows("insert into documents (user_id, title, content) values ($1, 'Returns', $2)", [A, RETURNS]);
+  script({ verdict: byDocument });
+  const mine = await ask("session-a", DAYS);
+  assert.deepEqual([mine.body.verdict, mine.body.evidence, mine.body.claims[0].source.title], ["passed", "confirmed", "Returns"]);
+  const [row] = await rows("select evidence, claims, correction_from from checks");
+  assert.deepEqual([row.evidence, row.claims, row.correction_from], ["confirmed", mine.body.claims, null]);
+  const other = await ask("session-b", DAYS);
+  assert.deepEqual([other.body.verdict, other.body.evidence], ["unverified", "none"]);
+  assert.ok(!model.sent.at(-1).includes(RETURNS));
+});
+
+test("documents can be sent with a request", async () => {
+  script({ verdict: byDocument });
+  const r = await ask("session-a", { ...DAYS, documents: [{ title: "Rules", text: RETURNS }] });
+  assert.deepEqual([r.body.evidence, r.body.claims[0].source.title], ["confirmed", "Rules"]);
+  assert.equal(wiki.asked.length, 0);
+});
+
+test("bad documents are refused and not counted", async () => {
+  const doc = { text: "x" };
+  for (const documents of ["x", [1], [{}], [{ text: " " }], [{ text: "x", title: 5 }], Array(11).fill(doc), [{ text: "x".repeat(20001) }]]) {
+    assert.equal((await ask("session-a", { ...DAYS, documents })).code, 400, JSON.stringify(documents).slice(0, 40));
+  }
+  assert.equal((await ask("session-a", { ...Q, documents: [doc] })).code, 400);
+  assert.equal(await used("total"), 0);
 });
 
 test("only the website may call from a browser", async () => {
