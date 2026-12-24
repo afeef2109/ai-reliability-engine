@@ -6,6 +6,7 @@ import { background } from "../../../../lib/background.js";
 import { WRONG, notify } from "../../../../lib/notify.js";
 import { toReply } from "../../../../lib/result.js";
 import { seedRouter } from "../../../../lib/router.js";
+import { countryOf, leaveOut } from "../../../../lib/region.js";
 import { UNITS, addModelCalls, documentsFor, limits, release, reserve, routerStats, sameCheck, saveCheck, settingsFor, tidy } from "../../../../lib/store.js";
 
 /*
@@ -146,6 +147,7 @@ async function check(req, res, who) {
       onWrong: settings.on_wrong,
       onUncertain: settings.on_uncertain,
       routing: settings.routing,
+      leaveOut: leaveOut(who.keyId ? null : countryOf(req)),
       beforeExtra: more("extra"),
       beforeFix: settings.auto_fix ? more("fix") : undefined
     });

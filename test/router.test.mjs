@@ -24,7 +24,8 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 Object.assign(process.env, { OPENAI_BASE_URL: `${base}/openai`, ANTHROPIC_BASE_URL: `${base}/anthropic`, GEMINI_BASE_URL: `${base}/gemini`, OPENROUTER_BASE_URL: `${base}/router`, COMPATIBLE_BASE_URL: `${base}/other`, COMPATIBLE_FAST_MODELS: "own-model" });
 const KEYS = { openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", compatible: "COMPATIBLE_API_KEY", openrouter: "OPENROUTER_API_KEY" };
-const { createRouter, candidates, providerStates, resetRouter, seedRouter } = await import("../lib/router.js");
+const { leaveOut } = await import("../lib/region.js");
+const { createRouter, candidates, providerStates, ready, resetRouter, seedRouter } = await import("../lib/router.js");
 
 const use = (...ids) => { for (const [id, k] of Object.entries(KEYS)) ids.includes(id) ? (process.env[k] = `key-${id}`) : delete process.env[k]; };
 const Q = { system: "sys", user: "hi", maxTokens: 100, temperature: 0, json: true };
@@ -63,6 +64,24 @@ test("Stable works with no OpenRouter at all, and with nothing else", async () =
   assert.equal((await createRouter().ask(Q)).provider, "openrouter");
   use();
   await assert.rejects(createRouter().ask(Q));
+});
+
+test("a service that a check may not use is never asked, even when nothing else works", async () => {
+  use("gemini", "openrouter");
+  act = { openrouter: 500 };
+  await assert.rejects(createRouter({ leaveOut: ["gemini"] }).ask(Q));
+  assert.deepEqual([...new Set(seen.map((s) => s.who))], ["openrouter"]);
+  use("gemini");
+  assert.equal(ready(["gemini"]), false);
+  assert.equal(ready(), true);
+});
+
+test("free Gemini is left out for Europe, the UK and unknown places, until it is paid for", () => {
+  for (const c of ["DE", "FR", "IE", "NO", "IS", "LI", "CH", "GB", "RE", "XX", "", "in", null, undefined]) assert.deepEqual(leaveOut(c), ["gemini"], String(c));
+  for (const c of ["IN", "AE", "US"]) assert.deepEqual(leaveOut(c), [], c);
+  process.env.GEMINI_PAID = "true";
+  assert.deepEqual(leaveOut("DE"), []);
+  delete process.env.GEMINI_PAID;
 });
 
 test("the order follows what was measured, for each policy", () => {

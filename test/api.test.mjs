@@ -186,6 +186,30 @@ test("AI requests are recorded when the check fails too, for customers and for t
   assert.ok(open.every((c) => c.o === null && !c.ok));
 });
 
+test("where the person is decides whether free Gemini may be asked", async () => {
+  Object.assign(process.env, { GEMINI_API_KEY: "test-not-a-real-key", GEMINI_BASE_URL: process.env.OPENROUTER_BASE_URL });
+  const asked = async (run) => {
+    model.sent = [];
+    await run();
+    assert.ok(model.sent.length > 0);
+    return model.sent.some((b) => JSON.parse(b).systemInstruction); // only Gemini's format has this
+  };
+  try {
+    const { key } = await makeKey();
+    const from = (c, token = "session-a") => ({ headers: { ...auth(token), ...(c ? { "x-vercel-ip-country": c } : {}) } });
+    assert.equal(await asked(() => ask("session-a", { ...QA, answer: "a" }, from("IN"))), true);
+    assert.equal(await asked(() => ask("session-a", { ...QA, answer: "b" }, from("DE"))), false);
+    assert.equal(await asked(() => ask("session-a", { ...QA, answer: "c" }, from(null))), false);
+    assert.equal(await asked(() => ask(key, { ...QA, answer: "d" }, from("IN", key))), false, "a customer's app");
+    assert.equal(await asked(() => call(demo, { body: Q, headers: { "x-vercel-ip-country": "IN" } })), true);
+    assert.equal(await asked(() => call(demo, { body: Q, headers: { "x-vercel-ip-country": "GB" } })), false);
+    assert.equal(await asked(() => call(demo, { method: "GET", query: { example: "clean" }, headers: { "x-vercel-ip-country": "IN" } })), false, "a shared example");
+  } finally {
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_BASE_URL;
+  }
+});
+
 test("if saving fails the person still gets the verdict, marked as not saved", async () => {
   faults.failSave = true;
   const r = await ask("session-a", QA);

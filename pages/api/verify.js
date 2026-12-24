@@ -2,6 +2,7 @@ import { runCheck, CheckError } from "../../lib/engine.js";
 import { cors } from "../../lib/cors.js";
 import { EXAMPLES, isExample, recordedRun, shareRun, sharedRun } from "../../lib/examples.js";
 import { background } from "../../lib/background.js";
+import { countryOf, leaveOut } from "../../lib/region.js";
 import { UNITS, addModelCalls, configured, limits, release, reserve } from "../../lib/store.js";
 
 /*
@@ -31,7 +32,7 @@ function rateLimited(req) {
 /* -------------------------------- runs -------------------------------- */
 // The demo shares the daily AI budget with customers and has its own limit in it.
 // If the database is missing or down, the demo still runs.
-async function demoRun(prompt) {
+async function demoRun(prompt, country) {
   let reserved = false;
   const beforeModels = async () => {
     if (!configured()) return;
@@ -44,7 +45,7 @@ async function demoRun(prompt) {
     if (place === "user_limit" || place === "total_limit") throw new CheckError(503, "allowance", "used up");
   };
   try {
-    const { calls, ...run } = await runCheck({ prompt, beforeModels });
+    const { calls, ...run } = await runCheck({ prompt, beforeModels, leaveOut: leaveOut(country) });
     if (configured()) background(() => addModelCalls(null, calls));
     return run;
   } catch (e) {
@@ -68,7 +69,7 @@ async function example(req, res) {
   if (shared) return send(shared.result, shared.seconds);
   if (!rateLimited(req)) {
     try {
-      const run = await demoRun(EXAMPLES[id]);
+      const run = await demoRun(EXAMPLES[id], null); // no country: this copy is shown everywhere
       // Without a source, a question about recent events shows nothing useful.
       const complete = run.evalModel && (run.sources.length > 0 || recordedRun(id).sources.length === 0);
       if (complete) {
@@ -94,7 +95,7 @@ export default async function handler(req, res) {
   if (rateLimited(req)) return res.status(429).json({ error: "Too many runs. Wait a minute and try again." });
 
   try {
-    return res.status(200).json(await demoRun(raw));
+    return res.status(200).json(await demoRun(raw, countryOf(req)));
   } catch (e) {
     if (!(e instanceof CheckError)) throw e;
     const error =
