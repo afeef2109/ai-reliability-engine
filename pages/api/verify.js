@@ -2,7 +2,7 @@ import { runCheck, CheckError } from "../../lib/engine.js";
 import { cors } from "../../lib/cors.js";
 import { EXAMPLES, isExample, recordedRun, shareRun, sharedRun } from "../../lib/examples.js";
 import { background } from "../../lib/background.js";
-import { UNITS, addModelCall, configured, limits, release, reserve } from "../../lib/store.js";
+import { UNITS, addModelCalls, configured, limits, release, reserve } from "../../lib/store.js";
 
 /*
   The public demo on the website. No sign-in, short prompts, nothing is saved.
@@ -45,9 +45,10 @@ async function demoRun(prompt) {
   };
   try {
     const { calls, ...run } = await runCheck({ prompt, beforeModels });
-    if (configured()) background(() => Promise.all(calls.map((c) => addModelCall({ organization_id: null, ...c }))));
+    if (configured()) background(() => addModelCalls(null, calls));
     return run;
   } catch (e) {
+    if (configured() && e?.calls?.length) background(() => addModelCalls(null, e.calls));
     if (reserved) await release("demo", UNITS.full);
     throw e;
   }

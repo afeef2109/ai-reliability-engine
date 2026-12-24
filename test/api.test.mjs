@@ -168,6 +168,24 @@ test("a check that fails on our side is given back and not saved", async () => {
   assert.equal(await used(`${await orgOf()}:full`), 0);
 });
 
+test("AI requests are recorded when the check fails too, for customers and for the demo", async () => {
+  script({ evalStatus: 429 });
+  assert.equal((await ask("session-a", QA)).code, 503);
+  await settled();
+  const mine = await rows("select organization_id o, ok, status from model_calls");
+  assert.ok(mine.length > 0);
+  assert.ok(mine.every((c) => !c.ok && c.status === 429));
+  assert.deepEqual([...new Set(mine.map((c) => c.o))], [await orgOf()]);
+
+  await rows("delete from model_calls");
+  script({ status: 429 });
+  assert.equal((await call(demo, { body: Q })).code, 503);
+  await settled();
+  const open = await rows("select organization_id o, ok from model_calls");
+  assert.ok(open.length > 0);
+  assert.ok(open.every((c) => c.o === null && !c.ok));
+});
+
 test("if saving fails the person still gets the verdict, marked as not saved", async () => {
   faults.failSave = true;
   const r = await ask("session-a", QA);

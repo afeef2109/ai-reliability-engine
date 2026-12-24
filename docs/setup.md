@@ -20,7 +20,7 @@ Do the steps in this order. The old engine keeps working after step 1.
    - Add `https://<your website>/app` to the redirect addresses.
    - Turn on GitHub, email, and "Confirm email".
    - Connect your own email sender (SMTP). The built-in one is only for trying things out: it sends very few emails, and only to your own Supabase team. Until then, customers should use GitHub.
-3. **Engine.** Add the settings from [`.env.example`](../.env.example) to the engine's Vercel project, then deploy it. Open `/api/v1/health`: `status` and `database` should be `ok`, and `providers` should list your AI services.
+3. **Engine.** Add the settings from [`.env.example`](../.env.example) to the engine's Vercel project, then deploy it. Open `/api/v1/health`: `status` and `database` should be `ok`, and `providers` should list your AI services. The engine makes several database requests for each check, so it must run close to the database: `regions` in `vercel.json` is Tokyo (`hnd1`), the same place as the Supabase project. Change it if the database moves.
 4. **Website.** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then deploy it.
 5. **Try it.** Sign in, open Demo and run the five examples.
 

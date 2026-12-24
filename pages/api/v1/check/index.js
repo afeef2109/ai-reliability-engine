@@ -6,7 +6,7 @@ import { background } from "../../../../lib/background.js";
 import { WRONG, notify } from "../../../../lib/notify.js";
 import { toReply } from "../../../../lib/result.js";
 import { seedRouter } from "../../../../lib/router.js";
-import { UNITS, addModelCall, documentsFor, limits, release, reserve, routerStats, sameCheck, saveCheck, settingsFor, tidy } from "../../../../lib/store.js";
+import { UNITS, addModelCalls, documentsFor, limits, release, reserve, routerStats, sameCheck, saveCheck, settingsFor, tidy } from "../../../../lib/store.js";
 
 /*
   POST /api/v1/check
@@ -150,12 +150,13 @@ async function check(req, res, who) {
       beforeFix: settings.auto_fix ? more("fix") : undefined
     });
   } catch (e) {
+    if (e?.calls?.length) background(() => addModelCalls(who.orgId, e.calls));
     await release(scope, UNITS[kind]);
     // "busy" is the AI service's limit, not the customer's, so it must not look like a 429.
     if (e instanceof CheckError) throw new ApiError(e.status === 429 ? 503 : e.status, e.code, e.message);
     throw e;
   }
-  background(() => Promise.all(raw.calls.map((c) => addModelCall({ organization_id: who.orgId, ...c }))));
+  background(() => addModelCalls(who.orgId, raw.calls));
 
   const r = cleanDeep({ ...raw, calls: [] });
   return finish({
