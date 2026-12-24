@@ -30,7 +30,7 @@ import { UNITS, addModelCalls, documentsFor, limits, release, reserve, routerSta
 export const config = { maxDuration: 60 };
 
 const MAX_TEXT = 4000;
-const RULES = "2026-12-24"; // change this when the checking rules change, so old results are not reused
+const RULES = "2026-12-24b"; // change this when the checking rules change, so old results are not reused
 
 // The documents sent with a request.
 function readDocuments(list) {

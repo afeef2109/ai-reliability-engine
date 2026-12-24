@@ -100,7 +100,7 @@ export default async function handler(req, res) {
     if (!(e instanceof CheckError)) throw e;
     const error =
       e.code === "allowance"
-        ? "The live demo has used today's AI allowance for new questions. It resets daily. The ready-made examples above still work."
+        ? "The live demo has reached its AI limit for new questions. Try again in a few minutes, or tomorrow. The ready-made examples above still work."
         : e.message;
     return res.status(e.status).json({ error });
   }

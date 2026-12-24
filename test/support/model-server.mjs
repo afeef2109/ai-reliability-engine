@@ -12,7 +12,7 @@ export function script(s = {}) {
 export function secondCheck(verdict, body) {
   const safe = verdict?.safe_answer;
   if (!safe || !JSON.parse(body).messages.at(-1).content.includes(`<answer>\n${safe}\n</answer>`)) return verdict;
-  const proof = verdict.claims?.find((c) => c.status === "contradicted" && c.quote);
+  const proof = verdict.claims?.find((c) => ["contradicted", "wrong"].includes(c.status) && c.quote);
   const claims = verdict.claims && [proof ? { ...proof, claim: safe, status: "supported" } : { claim: safe, about: "general", status: "not_covered" }];
   return { classification: "Pass", reason: "correct", ...(claims ? { claims } : {}) };
 }

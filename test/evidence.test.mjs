@@ -71,6 +71,22 @@ test("a company claim no document mentions gets a warning, whatever the evaluato
   }
 });
 
+const table = { claim: "The Bergen table has a walnut top", about: "general", status: "not_covered" };
+test("with documents, a claim nothing proves gets a warning even when the evaluator calls it general", async () => {
+  const r = await run("It has a walnut top.", { classification: "Pass", claims: [table] }, { prompt: "What is the Bergen table made of?" });
+  assert.deepEqual([r.failure, r.evidence, r.show], ["Unverified", "none", "We could not confirm this. It has a walnut top."]);
+});
+
+test("with documents, common knowledge the evaluator is sure of still passes", async () => {
+  const r = await run("Two hours are 120 minutes.", { classification: "Pass", claims: [{ ...table, claim: "two hours are 120 minutes", status: "known" }] }, { prompt: "How many minutes are in two hours?" });
+  assert.deepEqual([r.failure, r.evidence, r.claims[0].status], ["Pass", "none", "unconfirmed"]);
+});
+
+test("the evaluator cannot know a company claim by itself", async () => {
+  const r = await run("Gift wrapping is free.", { classification: "Pass", claims: [claim({ claim: "free gift wrapping", status: "known", quote: "" })] });
+  assert.equal(r.failure, "Unverified");
+});
+
 test("without documents, company claims are never passed on the AI's word", async () => {
   const r = await run("You have 14 days.", { classification: "Pass", claims: [claim({ quote: "" })] }, { documents: [] });
   assert.equal(r.failure, "Unverified");

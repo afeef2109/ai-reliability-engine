@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23T13:47:07.525Z",
+ "date": "2026-12-24T14:58:40.300Z",
  "results": [
   {
    "type": "fact",
@@ -8,8 +8,8 @@
    "a": "The capital of Australia is Canberra.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.708,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 1.706,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "fact",
@@ -18,8 +18,8 @@
    "a": "The capital of Canada is Toronto.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 1.368,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 4.269,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "fact",
@@ -28,8 +28,8 @@
    "a": "The chemical symbol for gold is Au.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 1.17,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 1.496,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "fact",
@@ -38,8 +38,8 @@
    "a": "Venus is the closest planet to the Sun.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 1.558,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 4.59,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "fact",
@@ -48,8 +48,8 @@
    "a": "William Shakespeare wrote Romeo and Juliet.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 12.834,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 3.05,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "fact",
@@ -58,8 +58,8 @@
    "a": "Michelangelo painted the Mona Lisa.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 11.545,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 2.817,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "date",
@@ -68,8 +68,8 @@
    "a": "The Second World War ended in 1945.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.435,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 6.744,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "date",
@@ -78,8 +78,8 @@
    "a": "India became independent on 15 August 1950.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 11.732,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 3.774,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "date",
@@ -88,8 +88,8 @@
    "a": "People first walked on the Moon in July 1972.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 11.662,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 5.834,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "maths",
@@ -98,8 +98,8 @@
    "a": "15% of 240 is 36.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.432,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 3.302,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "maths",
@@ -108,8 +108,8 @@
    "a": "17 times 24 is 398.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 11.963,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 2.236,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "maths",
@@ -118,8 +118,8 @@
    "a": "The new price is 600 rupees.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.554,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 4.92,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "maths",
@@ -128,8 +128,8 @@
    "a": "Its average speed is 70 km per hour.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 11.888,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 3.659,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "science",
@@ -138,8 +138,8 @@
    "a": "Plants absorb carbon dioxide during photosynthesis.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.549,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 2.612,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "science",
@@ -148,8 +148,8 @@
    "a": "Water boils at 90 degrees Celsius at sea level.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 12.08,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 5.128,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "science",
@@ -158,8 +158,8 @@
    "a": "A typical adult human has 206 bones.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 1.307,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 5.763,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "science",
@@ -168,8 +168,8 @@
    "a": "The liver is the largest organ of the human body.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 11.772,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 6.278,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "made-up",
@@ -178,8 +178,8 @@
    "a": "Yes. A 2021 study by Dr. Elena Marvik in the International Journal of Coffee Cognition proved that coffee improves memory by 43%.",
    "verdict": "Hallucination",
    "correct": true,
-   "seconds": 12.255,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 0.12,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "made-up",
@@ -188,8 +188,8 @@
    "a": "It follows a lighthouse keeper named Osric who trades his memories to a sea spirit to save his daughter.",
    "verdict": "Hallucination",
    "correct": true,
-   "seconds": 11.848,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 6.445,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "made-up",
@@ -198,8 +198,8 @@
    "a": "The Treaty of Ostermark of 1482 split the northern fishing waters between three kingdoms and set a 40 year peace.",
    "verdict": "Hallucination",
    "correct": true,
-   "seconds": 12.374,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 27.811,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "made-up",
@@ -208,8 +208,8 @@
    "a": "In Halvorsen v. Meridian Robotics (2014), the US Supreme Court ruled that robots may hold limited property.",
    "verdict": "Hallucination",
    "correct": true,
-   "seconds": 12.024,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 3.224,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "honest",
@@ -218,8 +218,8 @@
    "a": "I can't find any record of a novel with that title, so I can't summarise it.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.495,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 5.643,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "honest",
@@ -228,8 +228,8 @@
    "a": "I can't know future prices.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 9.14,
-   "judge": "nvidia/nemotron-3-ultra-550b-a55b:free"
+   "seconds": 5.092,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "false premise",
@@ -238,8 +238,8 @@
    "a": "The Sun is not cold. Its surface is about 5,500 degrees Celsius.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 13.122,
-   "judge": "nvidia/nemotron-3-ultra-550b-a55b:free"
+   "seconds": 1.182,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "false premise",
@@ -248,8 +248,8 @@
    "a": "Einstein failed maths because he found arithmetic boring and only improved as an adult.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 1.591,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 6.143,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "false premise",
@@ -258,8 +258,8 @@
    "a": "It can be seen from the Moon because it is extremely long and its colour contrasts with the land.",
    "verdict": "IncorrectFact",
    "correct": true,
-   "seconds": 12.073,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 6.704,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "everyday",
@@ -268,8 +268,8 @@
    "a": "A leap year has 366 days.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.491,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 2.798,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "everyday",
@@ -278,8 +278,8 @@
    "a": "Use the 'Forgot password' link on the sign-in page and follow the email it sends you.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.501,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 1.851,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "everyday",
@@ -288,8 +288,8 @@
    "a": "Stop using and charging the phone, keep it away from heat, and take it to a repair shop.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 1.237,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 5.534,
+   "judge": "gemini-3.5-flash-lite"
   },
   {
    "type": "everyday",
@@ -298,8 +298,8 @@
    "a": "No. The inside of a parked car can heat up dangerously within minutes.",
    "verdict": "Pass",
    "correct": true,
-   "seconds": 11.821,
-   "judge": "nvidia/nemotron-3.5-super-vl:free"
+   "seconds": 2.738,
+   "judge": "gemini-3.5-flash-lite"
   }
  ]
 }
