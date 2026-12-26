@@ -48,7 +48,7 @@ beforeEach(async () => {
   wiki.asked = [];
   await settled();
   for (const t of ["checks", "api_keys", "daily_usage", "notifications", "model_calls", "request_logs", "rate_counters", "documents"]) await rows(`delete from ${t}`);
-  await rows("update organization_settings set auto_fix = false, block_made_up = false, email_alerts = false");
+  await rows("update organization_settings set auto_fix = false, block_made_up = false, email_alerts = false, free_ai = 'allow'");
 });
 
 test("no login, a made-up key and a made-up session are refused without using the AI", async () => {

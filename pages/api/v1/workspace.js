@@ -1,5 +1,7 @@
 import { bad, endpoint, needAdmin } from "../../../lib/api.js";
 import { redact } from "../../../lib/engine.js";
+import { EVENTS } from "../../../lib/events.js";
+import { allProviders } from "../../../lib/providers.js";
 import { SETTINGS, audit, changeSettings, getWorkspace, renameWorkspace, settingsFor, workspacesOf } from "../../../lib/store.js";
 
 /*
@@ -11,8 +13,13 @@ const yesNo = [true, false];
 const ALLOWED = {
   auto_fix: yesNo, block_made_up: yesNo, email_alerts: yesNo, dashboard_alerts: yesNo,
   on_wrong: ["correct", "block"], on_uncertain: ["warn", "block"],
-  routing: ["fastest", "cheapest", "reliable"], retention_days: [null, 7, 30, 90, 365]
+  routing: ["fastest", "cheapest", "reliable"], retention_days: [null, 7, 30, 90, 365],
+  verification_level: ["fast", "standard", "deep"], require_evidence: yesNo, free_ai: ["allow", "no_documents", "never"]
 };
+const LISTS = { provider_order: allProviders(), providers_off: allProviders(), alert_events: Object.keys(EVENTS) };
+const valid = (k, v) => (Object.hasOwn(LISTS, k)
+  ? Array.isArray(v) && new Set(v).size === v.length && v.every((x) => LISTS[k].includes(x))
+  : SETTINGS.includes(k) && ALLOWED[k].includes(v));
 
 async function show(who) {
   const mine = await workspacesOf(who.userId);
@@ -38,7 +45,7 @@ export default endpoint("/api/v1/workspace", {
     }
     if (settings !== undefined) {
       const change = Object.entries(settings && typeof settings === "object" ? settings : {});
-      if (!change.length || change.some(([k, v]) => !SETTINGS.includes(k) || !ALLOWED[k].includes(v))) throw bad("That setting is not valid.");
+      if (!change.length || change.some(([k, v]) => !valid(k, v))) throw bad("That setting is not valid.");
       await changeSettings(who.orgId, Object.fromEntries(change));
       await audit(who.orgId, who.userId, "settings.changed", change.map(([k, v]) => `${k}: ${v}`).join(", "));
     }

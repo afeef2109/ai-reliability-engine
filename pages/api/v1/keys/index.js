@@ -1,8 +1,9 @@
 import { ApiError, bad, created, endpoint, needAdmin, needId } from "../../../../lib/api.js";
 import { redact } from "../../../../lib/engine.js";
-import { audit, createKey, revokeKey } from "../../../../lib/store.js";
+import { audit, createKey, listKeys, revokeKey } from "../../../../lib/store.js";
 
 /*
+  GET    /api/v1/keys                        the workspace's keys, without the keys themselves
   POST   /api/v1/keys  { "name": "my-bot" }  makes a key. It is shown only in this reply.
   DELETE /api/v1/keys/{id}                   switches a key off (also /api/v1/keys?id=...).
   Signed-in owners and admins only: a key cannot make or remove keys.
@@ -17,6 +18,7 @@ export async function remove(req, _res, who) {
 }
 
 export default endpoint("/api/v1/keys", {
+  GET: async (_req, _res, who) => ({ keys: await listKeys(who.orgId) }),
   POST: async (req, _res, who) => {
     needAdmin(who);
     const name = typeof req.body?.name === "string" ? redact(req.body.name).clean.trim() : "";

@@ -38,6 +38,8 @@ function newSession(uid) {
   return { access_token, refresh_token: uid, token_type: "bearer", expires_in: 3600, expires_at: exp, user: person(uid) };
 }
 
+// Lists of words are arrays in the database; every other list is JSON.
+const ARRAYS = ["provider_order", "providers_off", "alert_events", "events"];
 const NOT_FILTERS = ["select", "order", "limit", "offset", "columns", "on_conflict"];
 
 // The part of a query after the table name: filters, order and page.
@@ -46,7 +48,8 @@ function clauses(search) {
   const where = [...search]
     .filter(([k]) => !NOT_FILTERS.includes(k))
     .map(([k, v]) => {
-      if (v === "is.null") return `${ident(k)} is null`;
+      const is = v.match(/^(not\.)?is\.(null|true|false)$/);
+      if (is) return `${ident(k)} is ${is[1] ? "not " : ""}${is[2]}`;
       if (v.startsWith("in.(")) {
         params.push(v.slice(4, -1).split(",").map((x) => x.replaceAll('"', "")));
         return `${ident(k)}::text = any($${params.length})`;
@@ -65,8 +68,8 @@ function clauses(search) {
   return { params, filter: where.length ? ` where ${where.join(" and ")}` : "", page };
 }
 
-export async function startSupabase({ port = 0, signInAs = A } = {}) {
-  const db = await startDatabase();
+export async function startSupabase({ port = 0, signInAs = A, files } = {}) {
+  const db = await startDatabase(files);
   const asServer = (sql, params) => as(db, "service_role", null, sql, params);
 
   const server = http.createServer(async (req, res) => {
@@ -95,6 +98,7 @@ export async function startSupabase({ port = 0, signInAs = A } = {}) {
 
       const key = req.headers.apikey;
       if (key !== SECRET && key !== PUBLISHABLE) return send(401, { message: "Invalid API key" });
+      if (url.pathname === "/auth/v1/settings") return send(200, { external: { email: true, github: true, google: true } });
       const uid = sessions.get((req.headers.authorization || "").replace("Bearer ", ""));
       if (url.pathname === "/auth/v1/signup") {
         const { email, password } = JSON.parse(body);
@@ -129,9 +133,9 @@ export async function startSupabase({ port = 0, signInAs = A } = {}) {
       }
 
       const { params, filter, page } = clauses(url.searchParams);
-      const cols = (url.searchParams.get("select") || "").split(",").filter(Boolean).map(ident).join(", ");
+      const cols = (url.searchParams.get("select") || "").split(",").filter(Boolean).map((c) => (c === "*" ? c : ident(c))).join(", ");
       const names = Object.keys(data).map(ident);
-      const values = Object.values(data).map((v) => (v !== null && typeof v === "object" ? JSON.stringify(v) : v));
+      const values = Object.entries(data).map(([k, v]) => (!ARRAYS.includes(k) && v !== null && typeof v === "object" ? JSON.stringify(v) : v));
       if (req.method === "GET") return send(200, await run(`select ${cols} from ${name}${filter}${page}`, params));
       if (req.method === "POST") {
         if (faults.failSave && name === "checks") return send(500, { message: "scripted" });

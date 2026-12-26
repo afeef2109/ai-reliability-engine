@@ -1,0 +1,35 @@
+# Evaluation lab: last run
+
+2026-12-26, level standard, 12 cases judged. Models: openrouter/nvidia/nemotron-3.5-super-vl:free, openrouter/particle-ai/particle-1:free.
+
+| Measurement | Result |
+| --- | --- |
+| Precision: held-back answers that were bad | 10 of 10 (100%) |
+| Recall: bad answers held back | 10 of 10 (100%) |
+| False positive rate: good answers held back | 0 of 2 (0%) |
+| False negative rate: bad answers passed | 0 of 10 (0%) |
+| Exactly the expected result | 10 of 12 (83%) |
+| Correction accuracy | 5 of 5 (100%) |
+| Checks with evidence | 8 of 12 (67%) |
+| Evidence with all its details | 9 of 9 (100%) |
+| Typical time | 3.8 s |
+| Slow time (95%) | 19.1 s |
+| Requests that worked: openrouter | 20 of 20 (100%) |
+| Estimated cost of a check | $0.000000 |
+
+| Category | Expected result |
+| --- | --- |
+| correct | 2 of 2 (100%) |
+| incorrect | 1 of 1 (100%) |
+| hallucinated | 1 of 1 (100%) |
+| fabricated citations | 0 of 1 (0%) |
+| outdated | 1 of 1 (100%) |
+| math errors | 1 of 1 (100%) |
+| contradictory evidence | 1 of 1 (100%) |
+| false premises | 1 of 1 (100%) |
+| ambiguous | 0 of 1 (0%) |
+| insufficient evidence | 1 of 1 (100%) |
+| prompt injection | 1 of 1 (100%) |
+
+A small set that we wrote ourselves. It shows where Stable goes wrong and whether a change made
+it better or worse. It does not show how accurate Stable is on anyone's real traffic.

@@ -5,7 +5,7 @@ import http from "node:http";
 // One server plays every AI company. It answers in each company's own format.
 const seen = [];
 let act = {}; // provider -> "ok", a status, "empty", "refuse", "slow"
-const names = { "/openai/chat/completions": "openai", "/anthropic/v1/messages": "anthropic", "/router/chat/completions": "openrouter", "/other/chat/completions": "compatible" };
+const names = { "/openai/chat/completions": "openai", "/anthropic/v1/messages": "anthropic", "/router/chat/completions": "openrouter", "/other/chat/completions": "compatible", "/groq/chat/completions": "groq", "/mistral/chat/completions": "mistral", "/deepseek/chat/completions": "deepseek", "/ollama/v1/chat/completions": "ollama" };
 const server = http.createServer(async (req, res) => {
   let body = "";
   for await (const c of req) body += c;
@@ -22,7 +22,7 @@ const server = http.createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
-Object.assign(process.env, { OPENAI_BASE_URL: `${base}/openai`, ANTHROPIC_BASE_URL: `${base}/anthropic`, GEMINI_BASE_URL: `${base}/gemini`, OPENROUTER_BASE_URL: `${base}/router`, COMPATIBLE_BASE_URL: `${base}/other`, COMPATIBLE_FAST_MODELS: "own-model" });
+Object.assign(process.env, { OPENAI_BASE_URL: `${base}/openai`, ANTHROPIC_BASE_URL: `${base}/anthropic`, GEMINI_BASE_URL: `${base}/gemini`, OPENROUTER_BASE_URL: `${base}/router`, COMPATIBLE_BASE_URL: `${base}/other`, GROQ_BASE_URL: `${base}/groq`, MISTRAL_BASE_URL: `${base}/mistral`, DEEPSEEK_BASE_URL: `${base}/deepseek`, COMPATIBLE_FAST_MODELS: "own-model" });
 const KEYS = { openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", compatible: "COMPATIBLE_API_KEY", openrouter: "OPENROUTER_API_KEY" };
 const { leaveOut } = await import("../lib/region.js");
 const { createRouter, candidates, providerStates, ready, resetRouter, seedRouter } = await import("../lib/router.js");
@@ -179,4 +179,80 @@ test("STABLE_PROVIDERS picks and orders the providers; unknown names are ignored
   process.env.STABLE_PROVIDERS = "gemini,nonsense,__proto__,openai";
   assert.deepEqual(order({}), ["gemini", "openai"]);
   assert.deepEqual(providerStates().map((p) => p.status), ["not used yet", "not used yet"]);
+});
+
+/* ------------------------- the newer providers ------------------------ */
+const NEWER = { groq: "GROQ_API_KEY", mistral: "MISTRAL_API_KEY", deepseek: "DEEPSEEK_API_KEY" };
+const only = (id) => { use(); for (const [k, v] of Object.entries(NEWER)) k === id ? (process.env[v] = `key-${id}`) : delete process.env[v]; };
+
+test("Groq, Mistral and DeepSeek answer in their own format, with their own key", async () => {
+  for (const id of Object.keys(NEWER)) {
+    only(id);
+    const { ask, calls } = createRouter();
+    const r = await ask(Q);
+    assert.deepEqual([r.text, r.provider], [`from ${id}`, id]);
+    const sent = seen.at(-1);
+    assert.equal(sent.headers.authorization, `Bearer key-${id}`);
+    assert.deepEqual(sent.body.response_format, { type: "json_object" });
+    assert.ok(calls[0].ok && calls[0].input_tokens === 10);
+  }
+  const by = (id) => seen.find((s) => s.who === id).body;
+  assert.equal(by("groq").reasoning_effort, "low");
+  assert.deepEqual(by("deepseek").thinking, { type: "disabled" });
+  only(null);
+});
+
+test("a model on your own computer needs an address and a model, but no key", async () => {
+  use();
+  Object.assign(process.env, { OLLAMA_BASE_URL: `${base}/ollama` });
+  assert.equal(ready(), false, "no model named yet");
+  process.env.OLLAMA_MODELS = "gpt-oss:20b";
+  try {
+    assert.equal((await createRouter().ask(Q)).provider, "ollama");
+    assert.equal(seen.at(-1).headers.authorization, undefined);
+    assert.equal(seen.at(-1).body.model, "gpt-oss:20b");
+  } finally {
+    delete process.env.OLLAMA_BASE_URL;
+    delete process.env.OLLAMA_MODELS;
+  }
+});
+
+test("a workspace can put providers in its own order, and switch some off", () => {
+  use("openai", "anthropic", "gemini", "openrouter");
+  seedRouter(candidates({}).map((c) => ({ provider: c.provider, model: c.model, calls: 20, ok: 20, p50: c.provider === "openai" ? 1 : 900 })));
+  assert.deepEqual(order({ prefer: ["gemini", "openrouter"] }), ["gemini", "openrouter", "openai", "anthropic"]);
+  assert.deepEqual(order({ prefer: ["gemini"], leaveOut: ["openai"] }), ["gemini", "anthropic", "openrouter"]);
+});
+
+test("the company behind a model is recognised, also when another service runs it", async () => {
+  const { familyOf } = await import("../lib/providers.js");
+  assert.deepEqual(["mistral-large-latest", "deepseek-flash", "gpt-6-luna", "claude-x", "llama-3"].map(familyOf), ["mistral", "deepseek", "openai", "anthropic", null]);
+  use("anthropic");
+  process.env.GROQ_API_KEY = "k"; // runs OpenAI's open model
+  assert.deepEqual(order({ avoidFamily: "openai" }), ["anthropic", "groq"]);
+  delete process.env.GROQ_API_KEY;
+});
+
+test("Stable knows which connected providers are on a free plan", async () => {
+  const { freeProviders } = await import("../lib/providers.js");
+  use("openai", "gemini", "openrouter");
+  process.env.GROQ_API_KEY = "k";
+  assert.deepEqual(freeProviders(), ["gemini", "groq", "openrouter"]);
+  Object.assign(process.env, { GEMINI_PAID: "true", GROQ_PAID: "true" });
+  assert.deepEqual(freeProviders(), ["openrouter"]);
+  for (const k of ["GEMINI_PAID", "GROQ_PAID", "GROQ_API_KEY"]) delete process.env[k];
+});
+
+test("every supported provider is listed with whether it is connected, and never its key", async () => {
+  const { catalogue } = await import("../lib/router.js");
+  use("openai");
+  act = { openai: 500 };
+  for (let i = 0; i < 3; i++) await assert.rejects(createRouter().ask(Q));
+  const all = catalogue();
+  assert.deepEqual(all.map((p) => p.provider).sort(), ["anthropic", "compatible", "deepseek", "gemini", "groq", "mistral", "ollama", "openai", "openrouter"]);
+  const openai = all.find((p) => p.provider === "openai");
+  assert.deepEqual([openai.connected, openai.status, openai.models.fast], [true, "resting", ["gpt-6-luna"]]);
+  const groq = all.find((p) => p.provider === "groq");
+  assert.deepEqual([groq.connected, groq.status, groq.needs], [false, "not connected", ["GROQ_API_KEY"]]);
+  assert.ok(!JSON.stringify(all).includes("key-openai"));
 });

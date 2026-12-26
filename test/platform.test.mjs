@@ -41,7 +41,7 @@ beforeEach(async () => {
   for (const k of ["STABLE_MINUTE_LIMIT", "STABLE_EXTRA_DAILY"]) delete process.env[k];
   for (const t of ["checks", "api_keys", "webhooks", "daily_usage", "rate_counters", "documents", "audit_logs", "model_calls", "request_logs", "organization_invitations"]) await rows(`delete from ${t}`);
   await rows("delete from organization_members where (organization_id = $1 and user_id <> $2) or (organization_id = $3 and user_id <> $4)", [orgA, A, orgB, B]);
-  await rows("update organization_settings set on_wrong = 'correct', on_uncertain = 'warn', dashboard_alerts = true, auto_fix = false, block_made_up = false, retention_days = null");
+  await rows("update organization_settings set on_wrong = 'correct', on_uncertain = 'warn', dashboard_alerts = true, auto_fix = false, block_made_up = false, retention_days = null, free_ai = 'allow'");
 });
 
 /* ----------------------------- the reply ------------------------------ */
@@ -77,7 +77,7 @@ test("when the extra allowance is used up, an unchecked correction is not shown 
 
 test("an unclear verdict gets a second opinion from a stronger model, a clear one does not", async () => {
   const doubt = { classification: "Pass", claims: [{ claim: "x", about: "general", status: "wrong" }] };
-  script({ verdict: (b) => JSON.stringify(b.includes('"model":"nvidia/nemotron-3-ultra') ? { classification: "Pass" } : doubt) });
+  script({ verdict: (b) => JSON.stringify(b.includes('"model":"particle-ai/particle-1') ? { classification: "Pass" } : doubt) });
   const r = (await api(check, "a", "POST", { body: Q })).body;
   assert.deepEqual([r.second_opinion, r.decision, model.sent.length], [true, "safe_to_show", 2]);
   script({ verdict: { classification: "Pass" } });

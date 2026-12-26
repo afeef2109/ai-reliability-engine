@@ -22,7 +22,9 @@ beforeEach(() => { wiki.pages = []; wiki.asked = []; });
 test("a claim the company's document states is confirmed, with the line that proves it", async () => {
   const r = await run("You have 14 days.", { classification: "Pass", claims: [claim()] });
   assert.deepEqual([r.failure, r.evidence, r.show], ["Pass", "confirmed", "You have 14 days."]);
-  assert.deepEqual(r.claims, [{ text: "returns within 14 days", about: "company", status: "supported", quote: line, source: { title: "Returns", url: null } }]);
+  const { retrieved_at, ...source } = r.claims[0].source;
+  assert.ok(Date.parse(retrieved_at));
+  assert.deepEqual([{ ...r.claims[0], source }], [{ text: "returns within 14 days", about: "company", status: "supported", classification: "SUPPORTED", quote: line, confidence: "high", source: { title: "Returns", url: null, type: "company_document", authority: "high", date: null } }]);
   assert.equal(model.sent.length, 1, "one AI request per check");
 });
 

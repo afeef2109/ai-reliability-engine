@@ -8,7 +8,8 @@
     "start": "next start",
     "test": "node --test \"test/*.test.mjs\"",
     "accuracy": "node eval/run.mjs",
-    "accuracy:support": "node eval/support.mjs"
+    "accuracy:support": "node eval/support.mjs",
+    "lab": "node eval/lab/run.mjs"
   },
   "dependencies": {
     "next": "^15.3.0",
