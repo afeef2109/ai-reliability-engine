@@ -51,6 +51,31 @@ test("a claim the evaluator only thinks is false is not called contradicted", as
   assert.equal(r.failure, "IncorrectFact");
 });
 
+test("a line that does not mention the study, paper or law is no proof against it", async () => {
+  const against = (text, quote) => fact({ classification: "Hallucination", claims: [general({ claim: text, status: "contradicted", quote })] });
+  wiki.pages = [capital];
+  const fake = await against("A 2019 study by Dr. Alina Korvath found a 61% improvement", capital[1]);
+  assert.deepEqual([fake.failure, fake.evidence, fake.claims[0].status, fake.claims[0].quote, fake.claims[0].source], ["Hallucination", "none", "doubtful", null, null]);
+  assert.notEqual(fake.show, "Canberra.", "it is still held back");
+  wiki.pages = [["Gum", "The 2019 study found no improvement in memory."]];
+  const real = await against("A 2019 study found a 61% improvement", wiki.pages[0][1]);
+  assert.deepEqual([real.evidence, real.claims[0].status, real.claims[0].quote], ["contradicted", "contradicted", wiki.pages[0][1]]);
+});
+
+test("a line that shares no word with the claim or the question proves nothing", async () => {
+  wiki.pages = [["A trial", "An officer was found unconscious on the front lawn."]];
+  const said = (status) => run("Yes.", { classification: status === "supported" ? "Pass" : "Hallucination", claims: [general({ claim: "ferns can read large letters", status, quote: wiki.pages[0][1] })] }, { prompt: `Can plants read, ${status}?`, documents: [] });
+  const no = await said("contradicted");
+  assert.deepEqual([no.evidence, no.claims[0].status, no.claims[0].quote], ["none", "doubtful", null]);
+  const yes = await said("supported");
+  assert.deepEqual([yes.evidence, yes.claims[0].status, yes.claims[0].quote], ["none", "unconfirmed", null]);
+});
+
+test("a company's own document can contradict a claim about a law without naming it", async () => {
+  const r = await run("By law you have 30 days.", { classification: "IncorrectFact", claims: [claim({ claim: "the law gives 30 days to return", status: "contradicted" })] });
+  assert.deepEqual([r.claims[0].status, r.claims[0].quote], ["contradicted", line]);
+});
+
 test("an opinion does not stop a proven answer, but a number or a company claim is never an opinion", async () => {
   const nice = { claim: "blue is a lovely colour", about: "general", status: "opinion" };
   assert.equal((await run("You have 14 days. Blue is lovely.", { classification: "Pass", claims: [claim(), nice] })).failure, "Pass");

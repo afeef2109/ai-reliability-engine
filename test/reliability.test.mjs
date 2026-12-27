@@ -62,6 +62,16 @@ test("a wrong answer whose correction could not be confirmed is uncertain, and n
   assert.equal((await post()).status, "blocked", "the company asked to block wrong answers");
 });
 
+test("a made-up answer with no confirmed replacement is blocked, also in the history", async () => {
+  script({ verdict: () => JSON.stringify({ ...WRONG, classification: "Hallucination" }) });
+  const r = await post();
+  assert.deepEqual([r.issue, r.status, r.decision, r.final_answer], ["Hallucination", "blocked", "do_not_show", null]);
+  assert.equal(r.note, "The answer looks made up, so nothing is shown.");
+  const k = await makeKey();
+  const count = async (status) => (await api(history, k.key, "GET", { query: { status } })).body.verifications.length;
+  assert.deepEqual([await count("blocked"), await count("uncertain")], [1, 0]);
+});
+
 test("the reply says what was proven, by what, and which models were used", async () => {
   await set({ free_ai: "allow" });
   const quote = "The shop is open every day.";

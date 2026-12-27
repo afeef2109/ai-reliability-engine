@@ -36,7 +36,7 @@ export const config = { maxDuration: 60 };
 
 const MAX_TEXT = 4000;
 const LEVELS = ["fast", "standard", "deep"];
-const RULES = "2026-12-26"; // change this when the checking rules change, so old results are not reused
+const RULES = "2026-12-26b"; // change this when the checking rules change, so old results are not reused
 
 // The documents sent with a request.
 function readDocuments(list) {

@@ -25,8 +25,11 @@ On 26 December, 12 cases at the Standard level: all 10 bad answers were held bac
 What it showed:
 
 - "Yes, it is open until 9 pm" was replaced by a sentence saying that the hours cannot be confirmed. That is safe, but it is labelled a correction, and an unrelated Wikipedia page was used as evidence.
-- An invented study was held back, but as uncertain and not as blocked.
-- The free models for second opinions often answered "too busy". Deep checks then come back incomplete and do not pass.
+- An invented study was held back, but as uncertain and not as blocked, with an unrelated line shown as proof against it.
+
+Changed after that run: a made-up answer with no confirmed replacement is now blocked, and a looked-up line that is about something else no longer counts as proof.
+
+On 27 December, with that change, the same 12 cases: all 10 bad answers were held back, both good answers passed, and 11 of the 12 got exactly the expected result. The invented study was blocked, and no unrelated line was shown as proof. "Yes, it is open until 9 pm" is still labelled a correction.
 
 ## Not tested
 

@@ -48,7 +48,7 @@ The judging AI lists the claims and points at lines in the sources. Its word is 
 | `UNVERIFIABLE` | Nobody could check it, such as a prediction |
 | `NOT_A_FACTUAL_CLAIM` | An opinion |
 
-Sources are rated by who runs them (`lib/sources.js`). A company's document has the last word about the company. An unknown website alone proves nothing. For a question about something that changes, a page over a year old proves nothing. When two good sources disagree, both are shown and the answer is uncertain.
+Sources are rated by who runs them (`lib/sources.js`). A company's document has the last word about the company. An unknown website alone proves nothing, and neither does a looked-up line that is about something else. For a question about something that changes, a page over a year old proves nothing. When two good sources disagree, both are shown and the answer is uncertain.
 
 ## Levels
 
@@ -68,7 +68,7 @@ Sources are rated by who runs them (`lib/sources.js`). A company's document has 
 | --- | --- | --- |
 | `passed` | No mistake found | the answer |
 | `corrected` | Wrong, and the correction passed its own check | the correction |
-| `blocked` | Unsafe, or wrong with nothing better to show | nothing |
+| `blocked` | Unsafe, made up, or wrong with nothing better to show | nothing |
 | `uncertain` | Not confirmed, or wrong with a correction that could not be confirmed | the answer with a warning, or nothing |
 
 Each company can choose to block instead of correct or warn.

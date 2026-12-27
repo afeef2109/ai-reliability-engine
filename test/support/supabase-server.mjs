@@ -54,10 +54,10 @@ function clauses(search) {
         params.push(v.slice(4, -1).split(",").map((x) => x.replaceAll('"', "")));
         return `${ident(k)}::text = any($${params.length})`;
       }
-      const [, op, value] = v.match(/^(eq|gte|lt|ilike)\.(.*)$/s) || [];
+      const [, op, value] = v.match(/^(eq|neq|gte|lt|ilike)\.(.*)$/s) || [];
       if (!op) throw new Error(`unsupported filter ${v}`);
       params.push(value);
-      return `${ident(k)} ${{ eq: "=", gte: ">=", lt: "<", ilike: "ilike" }[op]} $${params.length}`;
+      return `${ident(k)} ${{ eq: "=", neq: "<>", gte: ">=", lt: "<", ilike: "ilike" }[op]} $${params.length}`;
     });
   const order = (search.get("order") || "")
     .split(",")
