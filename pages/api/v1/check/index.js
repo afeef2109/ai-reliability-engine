@@ -3,7 +3,7 @@ import { runCheck, cleanDeep, isTimeSensitive, redact, CheckError } from "../../
 import { MAX_DOCUMENTS, MAX_DOCUMENT_CHARS } from "../../../../lib/evidence.js";
 import { ApiError, bad, endpoint, secondsToReset } from "../../../../lib/api.js";
 import { background } from "../../../../lib/background.js";
-import { callsDone, checkDone, usageDone } from "../../../../lib/events.js";
+import { callsDone, checkDone, trendDone, usageDone } from "../../../../lib/events.js";
 import { searchService } from "../../../../lib/lookup.js";
 import { freeProviders } from "../../../../lib/providers.js";
 import { toReply } from "../../../../lib/result.js";
@@ -239,6 +239,7 @@ async function finish(row, settings, who) {
   });
   const reply = toReply({ ...row, created_at: done?.created_at || new Date().toISOString() }, { saved: Boolean(done) });
   if (done) background(() => checkDone({ who, settings, check: { ...reply, question: row.prompt } }));
+  if (done) background(() => trendDone({ who, settings, check: row }));
   if (done && Math.random() < 0.05) background(() => tidy(who.orgId)); // now and then is enough
   return reply;
 }

@@ -69,6 +69,10 @@ Every error is `{ "error": "for people", "code": "for_a_program" }`. The safest 
 
 ## Events
 
-`answer.incorrect`, `answer.corrected`, `answer.blocked`, `answer.uncertain`, `check.failed`, `provider.failed`, `usage.high`, and on the dashboard only `webhook.failed`.
+`answer.incorrect`, `answer.corrected`, `answer.blocked`, `answer.uncertain`, `check.failed`, `provider.failed`, `usage.high`, `mistakes.rising`, and on the dashboard only `webhook.failed`.
 
-Only `answer.incorrect` carries the question and answer, with personal data taken out. The last four are sent at most once an hour, or once a day for `usage.high`. Calls are signed (`Stable-Signature`), tried up to three times, and logged. Email is sent for wrong answers only.
+Only `answer.incorrect` carries the question and answer, with personal data taken out. The others are not about one answer or are sent without its text. `check.failed`, `provider.failed` and `webhook.failed` are sent at most once an hour, `usage.high` and `mistakes.rising` at most once a day. Calls are signed (`Stable-Signature`), tried up to three times, and logged. Email is sent for wrong answers only.
+
+`mistakes.rising` compares one `application_id` with itself: the last 24 hours against the 7 days before. It is sent when both have at least 5 answers, the last day has at least 3 mistakes, and the share of mistakes is at least 20 points higher. A mistake is an answer that was corrected or blocked.
+
+An `application_id` that starts with `audit:` belongs to a report in the Audit tool. Those checks are kept in the history but send no alerts, because the answers are old.
