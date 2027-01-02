@@ -57,6 +57,7 @@ const ai = http.createServer(async (req, res) => {
     v = shop ? secondCheck(judge(shop.startsWith("U") ? "return any item" : "لإرجاع أي منتج"), body) : /<answer>\n(The capital of Australia is Canberra|You can return it within 14 days)/.test(asked)
       ? secondCheck(judge(asked.includes("Canberra") ? "Sydney" : "60 days"), body) : judge(asked);
   }
+  if (messages[0].content.includes("test questions")) v = { questions: ["How long do I have to return a kettle?", "I have had it for 20 days. Can I still send it back?", "Is return shipping free?"] };
   await new Promise((r) => setTimeout(r, 900));
   res.writeHead(v === 429 ? 429 : 200, { "Content-Type": "application/json" });
   const content = typeof v === "string" ? v : JSON.stringify(v);
