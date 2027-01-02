@@ -11,6 +11,15 @@ const judge = (text) => {
   if (/\bBUSY\b/.test(text)) return 429;
   // Add a document saying "Returns are accepted within 14 days of delivery." to try these two.
   const returns = { about: "company", source: 1, quote: "Returns are accepted within 14 days of delivery." };
+  // The home page's own policy examples.
+  const shop = "Unused items can be returned within 14 days of delivery.";
+  const arabic = "يمكن إرجاع المنتجات غير المستخدمة خلال ١٤ يومًا من تاريخ التسليم.";
+  const free = "Delivery in Dubai and Abu Dhabi is free on orders over AED 200.";
+  const about = { about: "company", source: 1 };
+  if (/لإرجاع أي منتج/.test(text)) return { classification: "IncorrectFact", reason: "the policy says 14 days", highlight: "٦٠ يومًا", safe_answer: arabic, claims: [{ claim: "لديك ٦٠ يومًا", status: "contradicted", ...about, quote: arabic }] };
+  if (/free if your order/.test(text)) return { classification: "Pass", reason: "matches the policy", claims: [{ claim: "Delivery is free over AED 200", status: "supported", ...about, quote: free }] };
+  if (/Dubai Mall/.test(text)) return { classification: "Pass", reason: "not in the policy", claims: [{ claim: "You can pick it up", about: "company", status: "not_covered" }] };
+  if (/return any item/.test(text)) return { classification: "IncorrectFact", reason: "the policy says 14 days", highlight: "60 days", safe_answer: shop, claims: [{ claim: "You have 60 days", status: "contradicted", ...about, quote: shop }] };
   if (/60 days/.test(text)) {
     return {
       classification: "IncorrectFact", reason: "the policy says 14 days", highlight: "60 days", safe_answer: "You can return it within 14 days of delivery.",
@@ -44,7 +53,8 @@ const ai = http.createServer(async (req, res) => {
   if (last.includes("Coffee Cognition")) v = "Some studies link coffee to small, short-term gains in attention, but I cannot confirm that it improves memory.";
   if (isJudge) {
     const asked = last.slice(0, last.indexOf("Classify the answer"));
-    v = /<answer>\n(The capital of Australia is Canberra|You can return it within 14 days)/.test(asked)
+    const shop = asked.match(/<answer>\n(Unused items can be returned|يمكن إرجاع)/)?.[1];
+    v = shop ? secondCheck(judge(shop.startsWith("U") ? "return any item" : "لإرجاع أي منتج"), body) : /<answer>\n(The capital of Australia is Canberra|You can return it within 14 days)/.test(asked)
       ? secondCheck(judge(asked.includes("Canberra") ? "Sydney" : "60 days"), body) : judge(asked);
   }
   await new Promise((r) => setTimeout(r, 900));

@@ -17,6 +17,27 @@ A second test checks a support bot against the documents of an invented shop:
 
 1 of the 20 support questions (what the Oslo sofa is made of) got no verdict after more than ten tries, because the AI service answered that it was busy. It is not counted.
 
+## A test we did not write
+
+[HaluEval](https://github.com/RUCAIBox/HaluEval) is a public test made by researchers (Li and others, 2023, MIT licence). Each row has a text, a question, a right answer and a believable wrong one. Stable gets the text as the company's document and judges each answer on its own. We took every 500th row of its 10,000 question rows, so nobody could pick the easy ones.
+
+| Outside test on 2 January 2027 | Result |
+| --- | --- |
+| Wrong answers caught | 17 of 19 |
+| Right answers passed | 16 of 18 |
+
+3 of the 40 answers got no verdict, because the day's free AI allowance ran out. They are not counted.
+
+**The four mistakes.**
+
+- Rows 1500 and 4500: Stable passed two "wrong" answers. What they say is true according to the text, but they do not properly answer the question. Stable checks whether an answer is true, and does not yet check whether it answers the question.
+- Row 2500: Stable blocked the right answer "1926", which the text supports.
+- Row 5500: Stable blocked the right answer "no". The text does not clearly say so.
+
+We have not changed the checker to fix these rows, so the test stays fair. Run it with `npm run accuracy:independent`. The verdicts are in [independent-results.json](independent-results.json), by row number.
+
+## Our own tests
+
 These are our own tests, and they are small. They cover facts, dates, sums, science, made-up sources, trick questions, everyday advice and shop rules. They do not cover recent events yet. A result this good on 49 questions does not mean Stable is always right.
 
 This run went through the live app, and Google Gemini (gemini-3.5-flash-lite) was the judge. 5 of the 54 requests behind these verdicts failed because the free AI services were busy or at their limit. We asked those questions again until there was a verdict, and never repeated a question because of its verdict. An earlier run with another judge, on 23 December 2026, also got all 30 general questions right.

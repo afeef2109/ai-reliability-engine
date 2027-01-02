@@ -1,0 +1,33 @@
+# Runs every test on each change, and once a day. The daily run matters: in January 2027 a
+# new year alone was enough to break the World Cup question, with no change to the code.
+name: Tests
+on:
+  push:
+    branches: [main, stable-app]
+  schedule:
+    - cron: "15 3 * * *" # 7:15 in Dubai, 8:45 in India
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+  live:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/live-check.mjs

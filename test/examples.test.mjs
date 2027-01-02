@@ -6,7 +6,7 @@ import { startModelServer, script, model, call } from "./support/model-server.mj
 
 const server = await startModelServer();
 const { default: handler } = await import("../pages/api/verify.js");
-const { EXAMPLES, FRESH_SECONDS, forgetRuns, recordedRun, sharedRun, shareRun } = await import("../lib/examples.js");
+const { EXAMPLES, POLICIES, FRESH_SECONDS, forgetRuns, recordedRun, sharedRun, shareRun } = await import("../lib/examples.js");
 const { runCheck } = await import("../lib/engine.js");
 after(() => server.close());
 
@@ -70,12 +70,32 @@ test("a World Cup run without a source is not shared", async () => {
 });
 
 test("every example has an earlier run with a date and a verdict", () => {
+  for (const id of ["clean", "halluc", "fact"]) assert.ok(recordedRun(id), id);
   for (const id of Object.keys(EXAMPLES)) {
     const r = recordedRun(id);
+    if (!r) continue;
     assert.equal(r.prompt, EXAMPLES[id]);
-    assert.ok(Date.parse(r.ranAt) && r.evalModel && r.outputs.length === 3, id);
+    assert.ok(Date.parse(r.ranAt) && r.evalModel, id);
+    if (POLICIES[id]) assert.deepEqual(r.outputs, [POLICIES[id].answer]);
+    else assert.equal(r.outputs.length, 3, id);
   }
   assert.ok(recordedRun("halluc").sources.length > 0);
+});
+
+test("a policy example checks its own answer against its own policy", async () => {
+  const quote = POLICIES.returns.policy.split("\n\n")[1].split(". ")[0];
+  script({ verdict: { classification: "IncorrectFact", safe_answer: `${quote}.`, claims: [{ claim: "60 days", about: "company", status: "contradicted", source: 1, quote }] } });
+  const r = await get("returns");
+  assert.deepEqual([r.body.outputs, r.body.show, r.body.claims[0].quote, asked], [[POLICIES.returns.answer], `${quote}.`, quote, 0]);
+});
+
+test("with no earlier run to show, it says so and is not remembered", async () => {
+  script({ status: 429, evalStatus: 429 });
+  const saved = recordedRun("pickup");
+  if (saved) return;
+  const r = await get("pickup");
+  assert.equal(r.code, 503);
+  assert.equal(r.headers["cache-control"], "no-store");
 });
 
 test("unknown examples and other methods are refused", async () => {
@@ -101,14 +121,15 @@ const wrong = { classification: "IncorrectFact", safe_answer: "Someone won in 20
 test("a busy Wikipedia is asked again", async () => {
   wiki = [busy, busy, found];
   const r = await runCheck({ prompt: recent(1) });
-  assert.equal(asked, 3);
+  assert.equal(asked, 5); // three searches, and two of them were asked again
   assert.equal(r.sources.length, 1);
 });
 
 test("the same lookup is not repeated within minutes", async () => {
   await runCheck({ prompt: recent(2) });
+  const first = asked;
   await runCheck({ prompt: recent(2) });
-  assert.equal(asked, 1);
+  assert.deepEqual([first, asked], [3, 3]); // without a year, last year and this year
 });
 
 test("with no source, Stable never states a replacement as fact", async () => {

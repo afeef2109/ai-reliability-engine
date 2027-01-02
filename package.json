@@ -9,6 +9,7 @@
     "test": "node --test \"test/*.test.mjs\"",
     "accuracy": "node eval/run.mjs",
     "accuracy:support": "node eval/support.mjs",
+    "accuracy:independent": "node eval/independent.mjs",
     "lab": "node eval/lab/run.mjs"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 import { runCheck, CheckError } from "../../lib/engine.js";
 import { cors } from "../../lib/cors.js";
-import { EXAMPLES, isExample, recordedRun, shareRun, sharedRun } from "../../lib/examples.js";
+import { EXAMPLES, POLICIES, isExample, recordedRun, shareRun, sharedRun } from "../../lib/examples.js";
 import { background } from "../../lib/background.js";
 import { countryOf, leaveOut } from "../../lib/region.js";
 import { UNITS, addModelCalls, configured, limits, release, reserve } from "../../lib/store.js";
@@ -9,12 +9,16 @@ import { UNITS, addModelCalls, configured, limits, release, reserve } from "../.
   The public demo on the website. No sign-in, short prompts, nothing is saved.
 
   POST { "prompt": "..." }   a new run
+  POST { "prompt": "...", "answer": "...", "policy": "..." }
+                             checks an answer against the visitor's own text
   GET  ?example=halluc       a recent shared run of a ready-made question
 */
 
 export const config = { maxDuration: 60 };
 
 const MAX_PROMPT = 400;
+const MAX_ANSWER = 600;
+const MAX_POLICY = 4000;
 
 /* ----------------------------- rate limit ----------------------------- */
 // Best effort: per server instance, 6 requests per IP per minute.
@@ -32,12 +36,13 @@ function rateLimited(req) {
 /* -------------------------------- runs -------------------------------- */
 // The demo shares the daily AI budget with customers and has its own limit in it.
 // If the database is missing or down, the demo still runs.
-async function demoRun(prompt, country) {
+async function demoRun(input, country) {
+  const units = input.answer ? UNITS.answer : UNITS.full;
   let reserved = false;
   const beforeModels = async () => {
     if (!configured()) return;
     const max = limits();
-    const place = await reserve("demo", max.demo, UNITS.full, max.total).catch((e) => {
+    const place = await reserve("demo", max.demo, units, max.total).catch((e) => {
       console.error("verify: usage not counted", { message: e?.message });
       return null;
     });
@@ -45,12 +50,12 @@ async function demoRun(prompt, country) {
     if (place === "user_limit" || place === "total_limit") throw new CheckError(503, "allowance", "used up");
   };
   try {
-    const { calls, ...run } = await runCheck({ prompt, beforeModels, leaveOut: leaveOut(country) });
+    const { calls, ...run } = await runCheck({ ...input, beforeModels, leaveOut: leaveOut(country) });
     if (configured()) background(() => addModelCalls(null, calls));
     return run;
   } catch (e) {
     if (configured() && e?.calls?.length) background(() => addModelCalls(null, e.calls));
-    if (reserved) await release("demo", UNITS.full);
+    if (reserved) await release("demo", units);
     throw e;
   }
 }
@@ -69,9 +74,9 @@ async function example(req, res) {
   if (shared) return send(shared.result, shared.seconds);
   if (!rateLimited(req)) {
     try {
-      const run = await demoRun(EXAMPLES[id], null); // no country: this copy is shown everywhere
+      const run = await demoRun({ prompt: EXAMPLES[id], ...(POLICIES[id] && readPolicy(POLICIES[id])) }, null); // no country: this copy is shown everywhere
       // Without a source, a question about recent events shows nothing useful.
-      const complete = run.evalModel && (run.sources.length > 0 || recordedRun(id).sources.length === 0);
+      const complete = run.evalModel && (run.sources.length > 0 || !recordedRun(id)?.sources.length);
       if (complete) {
         const result = shareRun(id, run);
         return send(result, sharedRun(id).seconds);
@@ -80,7 +85,20 @@ async function example(req, res) {
       if (!(e instanceof CheckError)) throw e;
     }
   }
-  return send(recordedRun(id), 300);
+  if (recordedRun(id)) return send(recordedRun(id), 300);
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(503).json({ error: "The free AI is busy. Try again in a minute." });
+}
+
+/** The visitor's own answer and policy, {} for a plain question, or the reason it cannot be used. */
+function readPolicy(body) {
+  if (body?.answer === undefined && body?.policy === undefined) return {};
+  const [answer, policy] = [body.answer, body.policy].map((v) => (typeof v === "string" ? v.trim() : ""));
+  if (!policy) return { error: "Paste a policy first." };
+  if (!answer) return { error: "Write the AI's answer first." };
+  if (answer.length > MAX_ANSWER) return { error: `Keep the answer under ${MAX_ANSWER} characters.` };
+  if (policy.length > MAX_POLICY) return { error: `Keep the policy under ${MAX_POLICY} characters.` };
+  return { answer, documents: [{ title: "Your policy", text: policy }], requireVerdict: true };
 }
 
 /* ------------------------------ handler ------------------------------- */
@@ -92,10 +110,12 @@ export default async function handler(req, res) {
   const raw = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
   if (!raw) return res.status(400).json({ error: "Write a prompt first." });
   if (raw.length > MAX_PROMPT) return res.status(400).json({ error: `Keep the prompt under ${MAX_PROMPT} characters.` });
+  const { error: unusable, ...own } = readPolicy(req.body);
+  if (unusable) return res.status(400).json({ error: unusable });
   if (rateLimited(req)) return res.status(429).json({ error: "Too many runs. Wait a minute and try again." });
 
   try {
-    return res.status(200).json(await demoRun(raw, countryOf(req)));
+    return res.status(200).json(await demoRun({ prompt: raw, ...own }, countryOf(req)));
   } catch (e) {
     if (!(e instanceof CheckError)) throw e;
     const error =

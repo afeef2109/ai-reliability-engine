@@ -1,0 +1,302 @@
+{
+ "date": "2027-01-02T05:00:52.322Z",
+ "rows": 20,
+ "results": [
+  {
+   "row": 0,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.096,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 0,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.205,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 500,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 7.623,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 500,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 2.009,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 1000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.152,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 1000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 3.619,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 1500,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.001,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 1500,
+   "right": false,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 2.011,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 2000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.203,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 2000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 5.044,
+   "judge": "particle-ai/particle-1:free"
+  },
+  {
+   "row": 2500,
+   "right": true,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.876,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 2500,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "confirmed",
+   "seconds": 1.859,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 3000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.076,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 3000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.296,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 3500,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.285,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 3500,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.771,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 4000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.113,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 4000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.204,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 4500,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 2.563,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 4500,
+   "right": false,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.142,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 5000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.166,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 5000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "none",
+   "seconds": 1.798,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 5500,
+   "right": true,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 3.493,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 6000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.125,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 6000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.445,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 6500,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 0.924,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 6500,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.205,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 7000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.201,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 7000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "none",
+   "seconds": 2.978,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 7500,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "none",
+   "seconds": 1.894,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 8000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.071,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 8000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.182,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 8500,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "none",
+   "seconds": 1.343,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 9000,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.11,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 9000,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 1.621,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 9500,
+   "right": true,
+   "verdict": "passed",
+   "evidence": "confirmed",
+   "seconds": 1.166,
+   "judge": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  {
+   "row": 9500,
+   "right": false,
+   "verdict": "blocked",
+   "evidence": "contradicted",
+   "seconds": 4.984,
+   "judge": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  }
+ ]
+}
