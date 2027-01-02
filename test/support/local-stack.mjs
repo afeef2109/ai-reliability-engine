@@ -11,6 +11,11 @@ const judge = (text) => {
   if (/\bBUSY\b/.test(text)) return 429;
   // Add a document saying "Returns are accepted within 14 days of delivery." to try these two.
   const returns = { about: "company", source: 1, quote: "Returns are accepted within 14 days of delivery." };
+  // A reply that answers nothing: with the answer in the document, and without.
+  if (/trouble understanding/.test(text)) {
+    return { classification: "LowReasoning", reason: "a generic refusal", answered: false, claims: [], safe_answer: /How long/.test(text) ? "You can return it within 14 days of delivery." : "" };
+  }
+  if (/by courier/.test(text)) return { classification: "Pass", reason: "correct", answered: true, claims: [{ claim: "Returns are accepted for 14 days", status: "supported", ...returns }, { claim: "The courier fee is only for online orders", about: "company", status: "not_covered" }] };
   // The home page's own policy examples.
   const shop = "Unused items can be returned within 14 days of delivery.";
   const arabic = "يمكن إرجاع المنتجات غير المستخدمة خلال ١٤ يومًا من تاريخ التسليم.";
